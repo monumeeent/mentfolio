@@ -1,0 +1,1426 @@
+
+
+/* components.css · connected: tokens.css, layout.css, navbar.css, hero-stage.css */
+/* components — glass cards, buttons, stats, project grid, focus tray, contact form, toast, drawer content */
+/* Reusable UI for index.html + projects.html · last edit 2026-12-27 */
+
+/* ==========================================================================
+   1. GLASS CARD (spotlight + sheen)
+   ========================================================================== */
+.glass-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  overflow: hidden;
+  transition: transform 0.35s var(--ease-spring), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--spotlight), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.glass-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--sheen);
+  opacity: 0.7;
+}
+
+.glass-card:hover { border-color: var(--border-strong); }
+
+.glass-card:hover::before { opacity: 1; }
+
+.glass-card>* { position: relative; z-index: 1; }
+
+.low-power .glass-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--bg-elevated);
+}
+
+/* ==========================================================================
+   2. BUTTONS & LINKS
+   ========================================================================== */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: transform 0.22s var(--ease-spring), background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  will-change: transform;
+}
+
+.btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.btn--primary { background: var(--text); color: var(--bg); }
+
+.btn--ghost {
+  border-color: var(--border);
+  background: var(--surface-glass);
+  color: var(--text);
+}
+
+.btn--ghost:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-glass-hover);
+}
+
+.btn--sm { padding: 8px 14px; font-size: 0.8rem; }
+
+.btn:active,
+.mag-btn:active { transform: scale(0.95); }
+
+.btn:hover .btn__arrow,
+.btn:hover svg {
+  transform: translateX(2px);
+}
+
+.btn svg {
+  transition: transform 0.3s var(--ease-spring);
+}
+
+.text-link {
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.text-link:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+/* ==========================================================================
+   3. PILLS / BADGES
+   ========================================================================== */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.pill--accent {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.pill--sage {
+  color: var(--accent-2);
+  border-color: color-mix(in srgb, var(--accent-2) 45%, transparent);
+}
+
+/* ==========================================================================
+   4. SPECIMEN / INDEX SLIPS — luggage-tag row
+   Ultra-thin hairline slips with a notched serial header (NO. 01 … 04). Each
+   slip is a scroll teleport to its build in #work; hover lights the border to
+   the rope colour (no glow, no scale). The notch is a clip-path on the tag.
+   ========================================================================== */
+/* Layer isolation: the rope layer sits at page z 1 inside #pageRoot and #main
+   is z 2, so the rope can never slice slip text; the slips stay lifted
+   (position relative, z 4 within the section context) and the rope only runs
+   in the right gutter beside the row at all viewport widths. */
+.slips {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.slip {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 0 0 16px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  background: transparent;
+  transition: border-color 0.35s ease, background 0.35s ease;
+  clip-path: polygon(0 13px, 14px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.slip::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+  transition: background 0.35s ease;
+}
+
+.slip__head {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 8px 12px 0 16px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: color 0.35s ease, border-color 0.35s ease;
+}
+
+.slip__body { display: grid; gap: 6px; padding: 0 12px 0 16px; }
+
+.slip__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1.7vw, 1.55rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.slip__spec {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.slip:hover,
+.slip:focus-visible {
+  border-color: var(--rope-color);
+  background: color-mix(in srgb, var(--rope-color) 4%, transparent);
+}
+
+.slip:hover::before,
+.slip:focus-visible::before { background: var(--rope-color); }
+
+.slip:hover .slip__head,
+.slip:focus-visible .slip__head,
+.slip.is-lit .slip__head {
+  color: var(--rope-color);
+  border-bottom-color: var(--rope-color);
+}
+
+/* The rope-pass highlight: the slip the rope tip has just threaded over */
+.slip.is-lit {
+  border-color: var(--rope-color);
+  background: color-mix(in srgb, var(--rope-color) 4%, transparent);
+}
+
+.slip.is-lit::before {
+  background: var(--rope-color);
+}
+
+/* ==========================================================================
+   5. PROJECT GRID — Selected Index (01 / Minimal Tools & Builds)
+   Strict 3-zone card anatomy: preview stage / title + thesis / stack + OPEN.
+   MENT leads as a 12-column slot; the 3-card right column staggers by 24px
+   on desktop so the grid never reads as rigid 2x3 parity.
+   ========================================================================== */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.project-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  --stagger: 0px;
+}
+
+.project-card--lead {
+  grid-column: span 12;
+}
+
+.project-card--narrow {
+  grid-column: span 5;
+  --stagger: 24px;
+}
+
+.project-card--wide {
+  grid-column: span 7;
+}
+
+.project-card--half {
+  grid-column: span 6;
+}
+
+.project-card[hidden] {
+  display: none;
+}
+
+@media (min-width: 1025px) {
+  .project-card--narrow {
+    transform: translateY(var(--stagger));
+  }
+}
+
+.project-card__cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-sunken);
+}
+
+.project-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease-spring), opacity 0.4s ease;
+}
+
+.project-card:hover .project-card__cover img {
+  transform: scale(1.04);
+}
+
+.project-card__body {
+  display: grid;
+  gap: 6px;
+  padding: 20px 22px 18px;
+  flex: 1;
+}
+
+.project-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+
+.project-card__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+}
+
+.project-card__desc {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.project-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 14px 22px 16px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+  color: var(--text-faint);
+}
+
+.project-card__foot span:last-child {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Skeleton handoff while a filter/sort re-render is settling.
+   The stagger lives on --stagger so the entrance never wipes the desktop
+   right-column translateY. */
+.project-card.is-entering {
+  animation: card-in 0.45s var(--ease-spring) both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--stagger) + 14px)) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* FLIP sort helper: animates from first → last rect */
+.project-card.is-flipping {
+  transform: translate3d(var(--flip-x, 0px), var(--flip-y, 0px), 0);
+  transition: transform 0.45s var(--ease-spring);
+}
+
+/* Filter bar — hairline pills, crisp press state, never over the rope */
+.filter-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.filter-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.filter-btn[aria-pressed="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+/* Hairline-framed index trigger (paired with the 6 / 7 SHOWN counter) */
+.work-foot {
+  position: relative;
+  z-index: 2;
+}
+
+.index-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+
+.index-trigger:hover,
+.index-trigger:focus-visible {
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+.index-trigger svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.index-trigger:hover svg {
+  transform: translateX(3px);
+}
+
+/* ==========================================================================
+   5b. ZERO-BOX SELECTED INDEX — typographic ledger + one sticky right-column
+   stage + a single hairline reorder/queue strip. No rounded card boxes: rows
+   are hairline-separated type, and the active/hovered row's diagram projects
+   into ONE sticky stage on desktop instead of repeating card thumbnails.
+   ========================================================================== */
+.index-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--space-6);
+  align-items: start;
+  position: relative;
+  z-index: 2;
+}
+
+/* ---- typographic ledger (the rows themselves) ---- */
+.index-ledger {
+  display: grid;
+  grid-auto-rows: min-content;
+}
+
+.index-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1.05fr) minmax(0, 1.5fr) max-content max-content max-content;
+  grid-template-areas: "idx title thesis stack year open";
+  align-items: baseline;
+  gap: 6px 20px;
+  padding: 22px 10px;
+  border-top: 1px solid var(--border-subtle);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.3s ease, padding-left 0.3s var(--ease-spring);
+}
+
+.index-ledger .index-row:last-child {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.index-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--rope-color);
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.35s var(--ease-spring);
+}
+
+.index-row:hover,
+.index-row:focus-visible,
+.index-row.is-active {
+  background: color-mix(in srgb, var(--rope-color) 4%, transparent);
+  padding-left: 22px;
+}
+
+.index-row:hover::before,
+.index-row:focus-visible::before,
+.index-row.is-active::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.index-row__idx {
+  grid-area: idx;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  color: var(--text-faint);
+  transition: color 0.3s ease;
+}
+
+.index-row:hover .index-row__idx,
+.index-row:focus-visible .index-row__idx,
+.index-row.is-active .index-row__idx {
+  color: var(--rope-color);
+}
+
+.index-row__title {
+  grid-area: title;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  transition: color 0.3s ease;
+}
+
+.index-row:hover .index-row__title,
+.index-row:focus-visible .index-row__title,
+.index-row.is-active .index-row__title {
+  color: var(--accent-2);
+}
+
+.index-row__thesis {
+  grid-area: thesis;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.index-row__stack {
+  grid-area: stack;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.index-row__year {
+  grid-area: year;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+}
+
+.index-row__open {
+  grid-area: open;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color 0.3s ease, gap 0.3s var(--ease-spring);
+}
+
+.index-row__open::after {
+  content: "→";
+  transition: transform 0.3s var(--ease-spring);
+}
+
+.index-row:hover .index-row__open,
+.index-row:focus-visible .index-row__open,
+.index-row.is-active .index-row__open {
+  color: var(--rope-color);
+  gap: 12px;
+}
+
+.index-row:hover .index-row__open::after,
+.index-row:focus-visible .index-row__open::after,
+.index-row.is-active .index-row__open::after {
+  transform: translateX(3px);
+}
+
+.index-row.is-entering {
+  animation: row-in 0.5s var(--ease-spring) both;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- one sticky right-column stage (desktop only) ---- */
+.index-stage {
+  position: sticky;
+  top: 120px;
+  display: grid;
+  gap: var(--space-2);
+  align-self: start;
+}
+
+.index-stage__fig {
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-sunken);
+}
+
+.index-stage__fig img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.4s ease, transform 0.6s var(--ease-spring);
+}
+
+.index-stage__cap {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.index-stage__cap::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* ---- 02 / PHILOSOPHY filter-lens effect on the ledger ---- */
+body.lens-lowram .index-row {
+  transition: opacity 0.4s ease;
+}
+
+body.lens-lowram .index-row:not([data-lowram="true"]) {
+  opacity: 0.28;
+  filter: grayscale(1);
+}
+
+body.lens-static .index-row[data-static="true"] {
+  background: color-mix(in srgb, var(--accent-2) 7%, transparent);
+}
+
+body.lens-static .index-row[data-static="true"] .index-row__title {
+  color: var(--accent-2);
+}
+
+/* ==========================================================================
+   6. FOCUS TRAY (drag + drop, toast undo)
+   ========================================================================== */
+/* ==========================================================================
+   6. QUEUE STRIP (single hairline reorder/queue strip, reorders the ledger)
+   Replaces the boxed Interactive Focus Tray: a flat strip of hairline chips
+   directly beneath the header that reorders the ledger rows in place.
+   ========================================================================== */
+.queue-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 4px;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-3);
+  position: relative;
+  z-index: 2;
+}
+
+.queue-strip__reset {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  color: var(--text-faint);
+  transition: color 0.25s ease;
+}
+
+.queue-strip__reset:hover {
+  color: var(--text);
+}
+
+.queue-strip__chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 20px;
+}
+
+.tray-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: grab;
+  user-select: none;
+  transition: color 0.25s ease, background 0.25s ease, opacity 0.25s ease, transform 0.2s var(--ease-spring);
+}
+
+.tray-chip:hover {
+  color: var(--text);
+  background: var(--surface-inset);
+}
+
+.tray-chip.is-dragging {
+  opacity: 0.3;
+}
+
+.tray-chip__grip {
+  color: var(--text-faint);
+}
+
+.tray-chip__idx {
+  color: var(--text-faint);
+}
+
+/* Animated undo toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 86px;
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 12px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+  font-size: 0.84rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(18px);
+  transition: transform 0.35s var(--ease-spring), opacity 0.3s ease;
+}
+
+.toast.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast__undo {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  transition: background 0.2s ease;
+}
+
+.toast__undo:hover {
+  background: var(--surface-glass-hover);
+}
+
+/* ==========================================================================
+   7. CONTACT FORM (button → progress morph)
+   ========================================================================== */
+.contact-card {
+  padding: clamp(24px, 5vw, 48px);
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.field {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.field::placeholder {
+  color: var(--text-faint);
+}
+
+.field:focus {
+  border-color: var(--border-strong);
+  background: var(--surface-glass);
+}
+
+.field[aria-invalid="true"] {
+  border-color: #d98c8c;
+}
+
+textarea.field {
+  resize: vertical;
+  min-height: 132px;
+}
+
+.sort-select {
+  width: auto;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.form__error {
+  min-height: 1.2em;
+  font-size: 0.78rem;
+  color: #d98c8c;
+}
+
+.submit-btn {
+  position: relative;
+  justify-self: start;
+  min-width: 176px;
+  overflow: hidden;
+}
+
+.submit-btn__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+  transition: transform 0.25s linear;
+  opacity: 0.35;
+}
+
+.submit-btn__label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.submit-btn.is-success {
+  background: var(--accent-2);
+  color: #0a0b0d;
+}
+
+.form__fallback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   8. PROJECT DETAIL DRAWER CONTENT
+   ========================================================================== */
+.detail__tag {
+  color: var(--accent);
+}
+
+.detail__title {
+  margin-top: 12px;
+  font-size: clamp(2rem, 6vw, 2.8rem);
+}
+
+.detail__cover {
+  margin-top: 20px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.detail__desc {
+  margin-top: 18px;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+.detail__meta {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.86rem;
+}
+
+.detail__meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.detail__meta-row span:first-child {
+  color: var(--text-faint);
+}
+
+.detail__meta-row span:last-child {
+  text-align: right;
+}
+
+.detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+/* ==========================================================================
+   9. ABOUT — INVERTED MARGIN COLOPHON (numbered hairline footnote axioms)
+   No glass cards: [01]–[04] are typographic footnotes aligned to the
+   philosophy baseline. [03]/[04] are also filter lenses (toggle body classes).
+   ========================================================================== */
+.axioms {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-top: 1px solid var(--border-subtle);
+  counter-reset: axiom;
+}
+
+.axiom {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 190px) 1fr;
+  grid-template-areas:
+    "num title text"
+    "num . lens";
+  gap: 4px 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: baseline;
+}
+
+.axiom__num {
+  grid-area: num;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+}
+
+.axiom__title {
+  grid-area: title;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.axiom__text {
+  grid-area: text;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.axiom__lens {
+  grid-area: lens;
+  color: var(--text-faint);
+}
+
+/* Lens axioms are interactive — they toggle a filter on the 01 ledger */
+.axiom--lens {
+  cursor: pointer;
+  transition: background 0.3s ease, padding-left 0.3s var(--ease-spring);
+}
+
+.axiom--lens:hover {
+  background: var(--surface-inset);
+}
+
+.axiom--lens:hover .axiom__title {
+  color: var(--accent-2);
+}
+
+.axiom--lens.is-on {
+  background: color-mix(in srgb, var(--accent-2) 7%, transparent);
+}
+
+.axiom--lens.is-on .axiom__num {
+  color: var(--accent-2);
+}
+
+.axiom--lens.is-on .axiom__title {
+  color: var(--accent-2);
+}
+
+.axiom--lens.is-on .axiom__lens {
+  color: var(--accent-2);
+}
+
+.social-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.social-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.9rem;
+  transition: color 0.2s ease, padding-left 0.3s var(--ease-spring);
+}
+
+.social-list a:hover {
+  color: var(--accent);
+  padding-left: 6px;
+}
+
+/* ==========================================================================
+   10. THE SIGNAL EXIT — living closing instrument (footer)
+   Pitch-black curtain fused beneath the contact card: a monumental negative-space
+   MENT slab with a cursor-reactive refraction/scanline field (clamped to low
+   luminance so the foreground stays AAA legible), a kinetic horizontal command
+   strip that re-frames a SINGLE fixed-height telemetry line, a locked base
+   copyright, and a one-shot drag/hold exit pill with a progress ring.
+   Guardrails: zero layout shift on hover (transform/opacity/color only),
+   real <a>/<button> parity behind the rail, reduced-motion floor.
+
+   NOTE: the footer is always OLED #000 — so the light-on-dark tokens are
+   re-scoped here for this subtree regardless of the active page theme.
+   ========================================================================== */
+.signal-exit {
+  --text: #fffcf7;
+  --text-muted: rgba(255, 252, 247, 0.6);
+  --text-faint: rgba(255, 252, 247, 0.38);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --surface-inset: rgba(255, 255, 255, 0.04);
+  --accent: #a1b5d8;
+  --accent-2: #c2d8b9;
+  --rope-color: #ffffff;
+
+  position: relative;
+  background: #000;
+  color: var(--text);
+  overflow: hidden;
+  border-top: 0;
+  padding: 0;
+  font-size: var(--text-small);
+}
+
+/* ---- monumental negative-space curtain: edge-to-edge MENT slab ---- */
+.signal-exit__slab {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  --sx: 50%;
+  --sy: 50%;
+}
+
+/* The slab word is transparent; the refraction field (scanlines + a cursor-tracked
+   low-luminance radial) is clipped INTO the glyphs. Brightest centre ≈ 12% sage —
+   clamped far below the foreground, which keeps telemetry/copyright AAA. */
+.signal-exit__slab-word {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(9rem, 27vw, 28rem);
+  line-height: 0.72;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: transparent;
+  background:
+    repeating-linear-gradient(0deg,
+      rgba(255, 255, 255, 0.05) 0,
+      rgba(255, 255, 255, 0.05) 1px,
+      transparent 1px,
+      transparent 3px),
+    radial-gradient(62% 82% at var(--sx) var(--sy),
+      rgba(194, 216, 185, 0.12),
+      rgba(161, 181, 216, 0.055) 42%,
+      transparent 72%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  user-select: none;
+}
+
+/* The 1px right rail — the signature rope's echo running down the footer gutter. */
+.signal-exit__slab::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: clamp(16px, 2vw, 40px);
+  width: 1px;
+  background: linear-gradient(180deg,
+    transparent,
+    rgba(255, 255, 255, 0.16) 30%,
+    rgba(255, 255, 255, 0.16) 70%,
+    transparent);
+}
+
+.signal-exit__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(32px, 5vw, 56px);
+  padding: clamp(56px, 9vw, 110px) 0 clamp(44px, 6vw, 72px);
+}
+
+/* ---- interactive command strip (kinetic index bar) ---- */
+.signal-exit__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.signal-exit__strip {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Hairline-framed destination. Hover re-frames only via colour + a sliding 1px
+   hairline (transform/opacity) — the borders are pre-reserved at transparent,
+   so nothing shifts. */
+.signal-exit__item {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 15px 16px;
+  border-top: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-decoration: none;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.signal-exit__item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--rope-color);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  transition: transform 0.4s var(--ease-spring), opacity 0.3s ease;
+}
+
+.signal-exit__item-num {
+  font-size: 0.6rem;
+  color: var(--text-faint);
+}
+
+.signal-exit__item-cue {
+  margin-left: 2px;
+  color: var(--text-faint);
+  transition: color 0.3s ease;
+}
+
+.signal-exit__item:hover,
+.signal-exit__item:focus-visible {
+  color: var(--text);
+  border-top-color: var(--border-subtle);
+  border-bottom-color: var(--border-subtle);
+}
+
+.signal-exit__item:hover::after,
+.signal-exit__item:focus-visible::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.signal-exit__item:hover .signal-exit__item-cue,
+.signal-exit__item:focus-visible .signal-exit__item-cue {
+  color: var(--accent-2);
+}
+
+/* ---- single live telemetry line — FIXED height, re-frames via opacity only ---- */
+.signal-exit__telemetry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 30px;                 /* reserved — no layout shift on re-frame */
+  overflow: hidden;
+}
+
+.signal-exit__telemetry-label {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  transition: color 0.3s ease;
+}
+
+.signal-exit__telemetry-line {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.signal-exit__telemetry-line.is-live {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.signal-exit__telemetry-line.is-copied {
+  color: var(--accent-2);
+}
+
+/* ---- locked base row: copyright (in place) + one-shot exit pill (bottom-right) ---- */
+.signal-exit__base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.signal-exit__copyright {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.signal-exit__copyright strong {
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+/* One-shot exit gesture: hold / drag-to-top fills the ring; complete copies. */
+.signal-exit__pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px 9px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.signal-exit__pill:hover {
+  border-color: var(--border-strong);
+}
+
+.signal-exit__pill.is-done {
+  border-color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 14%, transparent);
+}
+
+.signal-exit__ring {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.signal-exit__ring-bg {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+/* ring foreground — circumference for r=16 is 100.53; offset drives progress */
+.signal-exit__ring-fg {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 100.53;
+  stroke-dashoffset: 100.53;
+}
+
+.signal-exit__pill-label {
+  white-space: nowrap;
+}
+
+.signal-exit__pill-hint {
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  color: var(--text-faint);
+}
+
+/* ---- reduced-motion floor: freeze the refraction, static high-contrast strip ---- */
+@media (prefers-reduced-motion: reduce) {
+  .signal-exit__slab-word {
+    background: radial-gradient(60% 80% at 50% 50%,
+      rgba(194, 216, 185, 0.14),
+      transparent 70%);
+  }
+
+  .signal-exit__item::after,
+  .signal-exit__telemetry-line {
+    transition: none;
+  }
+}
+
+/* Low-RAM: drop the scanline texture, keep a flat low-luminance slab */
+html.low-power .signal-exit__slab-word {
+  background: radial-gradient(60% 80% at 50% 50%,
+    rgba(194, 216, 185, 0.12),
+    transparent 72%);
+}
+
+/* ---- responsive ---- */
+@media (max-width: 768px) {
+  .signal-exit__inner {
+    gap: 28px;
+    padding: 48px 0 40px;
+  }
+
+  .signal-exit__slab-word {
+    font-size: 44vw;
+  }
+
+  .signal-exit__base {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .signal-exit__item {
+    padding: 12px 10px;
+    font-size: 0.66rem;
+    gap: 7px;
+  }
+
+  .signal-exit__telemetry {
+    gap: 10px;
+  }
+}

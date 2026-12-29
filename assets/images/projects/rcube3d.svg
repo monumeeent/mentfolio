@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-hidden="true">
+
+  <defs>
+    <radialGradient id="vig" cx="50%" cy="42%" r="75%">
+      <stop offset="0%" stop-color="#a1b5d8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#fffcf7" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="500" fill="#08090b"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="800" height="500" fill="url(#vig)"/>
+  <polygon points="400.0,127.0 519.5,196.0 400.0,265.0 280.5,196.0" fill="rgba(161,181,216,0.14)" stroke="#a1b5d8" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="280.5,196.0 400.0,265.0 400.0,403.0 280.5,334.0" fill="rgba(194,216,185,0.10)" stroke="#c2d8b9" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="519.5,196.0 400.0,265.0 400.0,403.0 519.5,334.0" fill="rgba(115,130,144,0.16)" stroke="#738290" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="439.8" y1="150.0" x2="320.3" y2="357.0" stroke="#fffcf7" stroke-opacity="0.35" stroke-width="1.5"/>
+  <line x1="360.2" y1="150.0" x2="479.7" y2="357.0" stroke="#fffcf7" stroke-opacity="0.35" stroke-width="1.5"/>
+  <line x1="479.7" y1="219.0" x2="479.7" y2="357.0" stroke="#fffcf7" stroke-opacity="0.35" stroke-width="1.5"/>
+  <line x1="519.5" y1="288.0" x2="400.0" y2="357.0" stroke="#fffcf7" stroke-opacity="0.35" stroke-width="1.5"/>
+  <line x1="479.7" y1="173.0" x2="360.2" y2="380.0" stroke="#fffcf7" stroke-opacity="0.35" stroke-width="1.5"/>
+  <line x1="320.3" y1="173.0" x2="439.8" y2="380.0" stroke="#fffcf7" stroke-opacity="0.35" stroke-width="1.5"/>
+  <line x1="439.8" y1="242.0" x2="439.8" y2="380.0" stroke="#fffcf7" stroke-opacity="0.35" stroke-width="1.5"/>
+  <line x1="519.5" y1="242.0" x2="400.0" y2="311.0" stroke="#fffcf7" stroke-opacity="0.35" stroke-width="1.5"/>
+  <polygon points="400.0,127.0 439.8,150.0 400.0,173.0 360.2,150.0" fill="rgba(228,240,208,0.55)" stroke="#e4f0d0" stroke-width="2" stroke-linejoin="round"/>
+
+</svg>

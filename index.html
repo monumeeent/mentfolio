@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="js-pending">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mentfolio</title>
+  <meta name="description" content="MENT — portfolio of Montasir Karim (@monumeeent), indie app maker building minimal tools & tactile web apps." />
+  <meta name="theme-color" content="#000000" />
+  <meta name="color-scheme" content="dark light" />
+
+  <!-- Open Graph / social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MENT — Building Minimal Tools & Web Apps" />
+  <meta property="og:description" content="Portfolio of Montasir Karim (@monumeeent) — quiet, OLED-first software." />
+  <meta property="og:image" content="assets/images/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="assets/svg/logo.svg" type="image/svg+xml" />
+
+  <!-- Fonts: Instrument Serif (editorial display) + Inter (UI) + JetBrains Mono (labels) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Design system cascade (order matters) -->
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/navbar.css" />
+  <link rel="stylesheet" href="css/hero-stage.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/motion.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+
+  <!-- Remix Icon (CDN, icons are also inlined as SVG so the page works offline) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" />
+
+  <script>
+    /* Pre-paint guards: restore theme + low-power flag before first render (no layout flash). */
+    (function () {
+      try {
+        var t = localStorage.getItem('ment-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var coarse = window.matchMedia('(pointer: coarse)').matches;
+      var cores = navigator.hardwareConcurrency || 8;
+      var mem = navigator.deviceMemory || 8;
+      if (reduce || coarse || cores <= 4 || mem <= 4 || window.innerWidth < 768) {
+        document.documentElement.classList.add('low-power');
+      }
+    })();
+  </script>
+</head>
+
+<body data-page="home" class="js-pending">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Ambient layers -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="ambient-wash" aria-hidden="true"></div>
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+
+  <!-- ======================================================================
+       1. FLOATING PILL NAVBAR
+       ====================================================================== -->
+  <header id="navShell" class="nav-shell">
+    <nav class="nav-pill" aria-label="Primary">
+      <a class="nav-brand" href="index.html" aria-label="MENT — home">
+        <span class="nav-brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M13 32.5 V15.5 L24 26 L35 15.5 V32.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="35" cy="32.5" r="2.2" fill="#c2d8b9"/>
+          </svg>
+        </span>
+        <span class="nav-brand__text">
+          <span class="nav-brand__full">MENT</span>
+          <span class="nav-brand__sub">Montasir</span>
+        </span>
+      </a>
+
+      <div class="nav-tabs" id="navTabs" role="navigation" aria-label="Sections">
+        <div class="nav-indicator" id="navIndicator" aria-hidden="true"></div>
+        <a class="nav-tab is-active" href="#home" data-tab="home" aria-current="true">Home</a>
+        <a class="nav-tab" href="#work" data-tab="work">Work</a>
+        <a class="nav-tab" href="#about" data-tab="about">About</a>
+        <a class="nav-tab" href="#contact" data-tab="contact">Contact</a>
+      </div>
+
+      <div class="nav-actions">
+        <!-- The ONE search control: expands inline inside the pill row -->
+        <div class="nav-search" id="navSearch">
+          <label class="sr-only" for="navSearchInput">Search projects</label>
+          <input id="navSearchInput" class="nav-search__input" type="search" placeholder="Search builds…" autocomplete="off" />
+          <button type="button" id="navSearchToggle" class="icon-btn nav-search__btn" aria-label="Search projects" aria-expanded="false" aria-controls="navSearchInput">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </button>
+        </div>
+
+        <button type="button" id="cmdBtn" class="icon-btn icon-btn--cmd" title="Command palette (Ctrl/Cmd + K)" aria-label="Open command palette">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3v10a3 3 0 1 1-3-3h12a3 3 0 1 1-3 3V7a3 3 0 0 0-3-3z"/><path d="M9 7a2 2 0 1 1 6 0v10a2 2 0 1 1-6 0z"/></svg>
+          <kbd>⌘K</kbd>
+        </button>
+
+        <button type="button" id="themeToggle" class="icon-btn toggle-squash" aria-label="Toggle light and dark theme" aria-pressed="false">
+          <svg class="toggle-squash__icon toggle-squash__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="toggle-squash__icon toggle-squash__icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
+          </svg>
+        </button>
+
+        <button type="button" id="menuTrigger" class="icon-btn menu-trigger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <span class="menu-trigger__line" aria-hidden="true"></span>
+          <span class="menu-trigger__line" aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ======================================================================
+       PAGE ROOT — scroll rope layer + sections
+       ====================================================================== -->
+  <div id="pageRoot">
+    <svg id="scrollRopeLayer" class="rope-layer" aria-hidden="true" focusable="false">
+      <path class="rope-track" d=""/>
+      <path class="rope-live" d=""/>
+      <circle class="rope-node" r="5.5"/>
+      <g class="rope-milestone-group"></g>
+    </svg>
+
+    <main id="main">
+
+      <!-- ==================================================================
+           2. HERO — 5 enforceable rules:
+              1. One focal center: crisp #FFFFFF signature + monochrome bust on
+                 #000000; no bloom, no wash, no boxes.
+              2. Vector hand-off: the terminal dot is a relay node; on hero
+                 exit the dashed curve detaches and pulls into the #work spine.
+              3. Identity top-left (raw type, unboxed); Explore Work pill
+                 bottom-left, collapses to a ↓ cue past 15% of the hero.
+              4/5. Nav cluster = search + theme only; portrait rim is a crisp
+                   1px edge (no blur), parallax stays under ~10px.
+           ================================================================== -->
+      <section id="home" class="hero" aria-label="Intro">
+        <h1 class="sr-only">MENT — Montasir Karim · Building Minimal Tools &amp; Web Apps</h1>
+        <div class="hero__stage" id="orbitStage">
+          <!-- "MENT" wordmark as a vector-editor glyph (Bezier anchor-type effect).
+               JS mounts a .hero__anchor canvas here; kept low-luminance and
+               aria-hidden so it never competes with the signature + portrait. -->
+          <div class="hero__anchor-host" aria-hidden="true"></div>
+
+          <!-- Signature write (traced SVG, revealed left → right) sits above the
+               stage wash and below the portrait so the "r" tail slips behind. -->
+          <div class="hero__signature" id="heroSignature" aria-hidden="true"></div>
+
+          <!-- Portrait cutout — centrepiece, head rises into the signature -->
+          <div class="portrait" id="portrait">
+            <img
+              id="portraitImg"
+              class="portrait__img is-loading"
+              src="assets/images/MEBG.webp"
+              alt="Monochrome portrait of Montasir Karim, cutout on transparent background"
+              width="795"
+              height="900"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </div>
+
+          <!-- Identity top-left -->
+          <div class="hero__corner hero__corner--tl">
+            <span class="kicker kicker--accent">01 / MENT</span>
+            <span class="hero__corner-name">Montasir Karim</span>
+            <span class="hero__corner-sub kicker">Indie App Maker · @monumeeent</span>
+          </div>
+
+          <!-- Primary CTA bottom-left (single pill anchor; collapses to a cue at 15% scroll) -->
+          <a class="hero__cta btn btn--primary mag-btn" href="#work" data-cta="explore">
+            Explore Work →
+          </a>
+
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           4. SPECIMEN / INDEX SLIPS — hairline luggage-tag row (NO. 01…04)
+              scroll teleports into the matching build in #work
+           ================================================================== -->
+      <section id="stats" class="section section--tight reveal" aria-label="Index slips">
+        <div class="container">
+          <div class="slips" id="indexSlips" role="list"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           5. FEATURED WORK — Zero-Box Selected Index
+           Two zones on desktop: a typographic ledger (hairline rows, no
+           card boxes) + ONE sticky right-column stage that projects the
+           active/hovered row's diagram. A single hairline reorder/queue
+           strip beneath the header reorders the ledger in place.
+           ================================================================== -->
+      <section id="work" class="section reveal" aria-labelledby="workTitle">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-head__text">
+              <span class="section-index kicker">01 / Selected Index</span>
+              <h2 class="h2" id="workTitle">Minimal Tools &amp; Builds</h2>
+            </div>
+
+            <div class="filter-bar" id="filterBar" role="group" aria-label="Filter projects by category">
+              <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="filter-btn" data-filter="web" aria-pressed="false">Web</button>
+              <button type="button" class="filter-btn" data-filter="3d" aria-pressed="false">3D</button>
+              <button type="button" class="filter-btn" data-filter="mobile" aria-pressed="false">Mobile</button>
+            </div>
+          </div>
+
+          <!-- single hairline reorder/queue strip, directly beneath the header -->
+          <div class="queue-strip" id="queueStrip" role="list" aria-label="Reorder the build queue">
+            <button type="button" id="resetQueueBtn" class="queue-strip__reset kicker">Reset</button>
+            <div class="queue-strip__chips" id="focusTray"></div>
+          </div>
+
+          <!-- two-zone desktop: typographic ledger + one sticky right-column stage -->
+          <div class="index-board">
+            <div class="index-ledger" id="indexLedger" role="list" aria-live="polite"></div>
+            <div class="index-stage" aria-hidden="true">
+              <figure class="index-stage__fig">
+                <img id="indexStageImg" src="assets/images/projects/ment.svg" alt="" width="640" height="400" loading="lazy" decoding="async" />
+              </figure>
+              <figcaption class="index-stage__cap kicker" id="indexStageCap">MENT</figcaption>
+            </div>
+          </div>
+
+          <p class="body-copy" id="gridEmpty" hidden>Nothing matches that filter yet — try “All” or clear the search.</p>
+
+          <div class="cluster cluster--between mt-3 work-foot">
+            <span class="kicker" id="searchCount" aria-live="polite">6 / 7 shown</span>
+            <a class="index-trigger" href="projects.html">
+              <span>Open full index</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           6. ABOUT / PHILOSOPHY
+           ================================================================== -->
+      <section id="about" class="section reveal">
+        <div class="container">
+          <div class="split">
+            <div class="split__aside">
+              <span class="section-index kicker">02 / Philosophy</span>
+              <h2 class="h2">Restraint creates clarity.</h2>
+              <p class="body-copy">
+                I’m <strong>Montasir</strong> (<span class="kicker">@monumeeent</span>), an indie app maker building
+                calm software for students, creators, and thinkers.
+              </p>
+            </div>
+
+            <div class="stack stack--lg">
+              <p class="body-copy">
+                Every product under <strong>MENT</strong> starts with pure pitch-black contrast, generous negative
+                space, and tactile micro-interactions that feel immediate on both desktop and low-RAM hardware.
+              </p>
+
+              <!-- Inverted margin colophon: numbered hairline footnote axioms on the
+                   philosophy baseline. [03] and [04] double as filter lenses that
+                   dim / highlight the 01 / SELECTED INDEX ledger above. -->
+              <div class="axioms" role="group" aria-label="Design axioms">
+                <div class="axiom">
+                  <span class="axiom__num" aria-hidden="true">[01]</span>
+                  <span class="axiom__title">8-Point Precision</span>
+                  <p class="axiom__text">Balanced spatial rhythm, fluid clamp typography, and a single shared token layer.</p>
+                </div>
+                <div class="axiom">
+                  <span class="axiom__num" aria-hidden="true">[02]</span>
+                  <span class="axiom__title">Cinematic Motion</span>
+                  <p class="axiom__text">Interruptible spring curves and scroll-linked narrative paths — motion that can always be paused.</p>
+                </div>
+                <div class="axiom axiom--lens" data-lens="zeroCostStatic" role="button" tabindex="0" aria-pressed="false">
+                  <span class="axiom__num" aria-hidden="true">[03]</span>
+                  <span class="axiom__title">Zero-Cost Static</span>
+                  <p class="axiom__text">ES modules, CSS custom properties, and no bundler — deployable anywhere, free forever.</p>
+                  <span class="axiom__lens kicker" aria-hidden="true">Highlight static / FOSS builds</span>
+                </div>
+                <div class="axiom axiom--lens" data-lens="lowRam" role="button" tabindex="0" aria-pressed="false">
+                  <span class="axiom__num" aria-hidden="true">[04]</span>
+                  <span class="axiom__title">Low-RAM First</span>
+                  <p class="axiom__text">Adaptive canvas budgets and a reduced-motion floor keep 4 GB machines smooth.</p>
+                  <span class="axiom__lens kicker" aria-hidden="true">Dim heavy / non-local builds</span>
+                </div>
+              </div>
+
+              <div class="social-list" aria-label="Social handles">
+                <a href="https://github.com/monumeeent" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span class="kicker">@monumeeent ↗</span></a>
+                <a href="https://instagram.com/monumeeent" target="_blank" rel="noopener noreferrer"><span>Instagram</span><span class="kicker">@monumeeent ↗</span></a>
+                <a href="https://x.com/monumeeent" target="_blank" rel="noopener noreferrer"><span>X</span><span class="kicker">@monumeeent ↗</span></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           7. CONTACT — button-to-progress form
+           ================================================================== -->
+      <section id="contact" class="section reveal">
+        <div class="container--narrow">
+          <div class="glass-card contact-card">
+            <span class="section-index kicker">03 / Collaborate</span>
+            <h2 class="h2 mt-2">Have a minimal tool in mind?</h2>
+            <p class="body-copy mt-1">
+              Send a brief note or reach out directly at <strong>@monumeeent</strong>.
+            </p>
+
+            <!-- Set data-endpoint to a Formspree/Basin URL to enable real POST submission;
+                 with no endpoint, the form falls back to a prefilled mailto: draft. -->
+            <form id="contactForm" class="form" novalidate data-endpoint="">
+              <div class="form__row">
+                <label class="sr-only" for="cfName">Your name</label>
+                <input class="field" id="cfName" name="name" type="text" autocomplete="name" placeholder="Your name" required />
+                <label class="sr-only" for="cfEmail">Your email</label>
+                <input class="field" id="cfEmail" name="email" type="email" autocomplete="email" placeholder="you@domain.com" required />
+              </div>
+              <label class="sr-only" for="cfMessage">Project brief</label>
+              <textarea class="field" id="cfMessage" name="message" rows="4" placeholder="Tell me about the idea, timeline, or problem…" required></textarea>
+
+              <p class="form__error" role="alert" aria-live="assertive"></p>
+
+              <div class="cluster">
+                <button type="submit" id="submitBtn" class="btn btn--primary mag-btn submit-btn">
+                  <span class="submit-btn__fill" aria-hidden="true"></span>
+                  <span class="submit-btn__label">Send Message →</span>
+                </button>
+                <button type="button" id="copyBriefBtn" class="btn btn--ghost btn--sm">Copy brief instead</button>
+              </div>
+
+              <p class="form__fallback">
+                <span>Prefer email? <a class="text-link" href="mailto:hello@monumeeent.dev" data-email>hello@monumeeent.dev</a></span>
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ====================================================================
+         8. FOOTER
+         ==================================================================== -->
+    <footer class="site-footer signal-exit" data-email="hello@monumeeent.dev" aria-label="Signal exit">
+      <!-- Monumental negative-space curtain (1px right rail echoes the scroll rope) -->
+      <div class="signal-exit__slab" aria-hidden="true">
+        <span class="signal-exit__slab-word">MENT</span>
+      </div>
+
+      <div class="container">
+        <div class="signal-exit__inner">
+
+          <!-- Interactive command strip + single live telemetry line -->
+          <div class="signal-exit__command">
+            <div class="signal-exit__head">
+              <span class="kicker kicker--accent">04 / Signal Exit</span>
+              <span class="kicker">EST. <span data-year>2026</span> · @monumeeent</span>
+            </div>
+
+            <!-- Static real links (no-JS floor). JS rebuilds with live telemetry. -->
+            <div class="signal-exit__strip" id="signalExitStrip" role="list" aria-label="Exit destinations">
+              <a class="signal-exit__item" href="projects.html" role="listitem">
+                <span class="signal-exit__item-num" aria-hidden="true">01</span>
+                <span class="signal-exit__item-label">Projects</span>
+                <span class="signal-exit__item-cue" aria-hidden="true">↗</span>
+              </a>
+              <a class="signal-exit__item" href="https://github.com/monumeeent" target="_blank" rel="noopener noreferrer" role="listitem">
+                <span class="signal-exit__item-num" aria-hidden="true">02</span>
+                <span class="signal-exit__item-label">GitHub</span>
+                <span class="signal-exit__item-cue" aria-hidden="true">↗</span>
+              </a>
+              <a class="signal-exit__item" href="https://instagram.com/monumeeent" target="_blank" rel="noopener noreferrer" role="listitem">
+                <span class="signal-exit__item-num" aria-hidden="true">03</span>
+                <span class="signal-exit__item-label">Instagram</span>
+                <span class="signal-exit__item-cue" aria-hidden="true">↗</span>
+              </a>
+              <a class="signal-exit__item" href="https://x.com/monumeeent" target="_blank" rel="noopener noreferrer" role="listitem">
+                <span class="signal-exit__item-num" aria-hidden="true">04</span>
+                <span class="signal-exit__item-label">X</span>
+                <span class="signal-exit__item-cue" aria-hidden="true">↗</span>
+              </a>
+              <button type="button" class="signal-exit__item" data-copy="@monumeeent" role="listitem" aria-label="Copy handle @monumeeent">
+                <span class="signal-exit__item-num" aria-hidden="true">05</span>
+                <span class="signal-exit__item-label">@monumeeent</span>
+                <span class="signal-exit__item-cue" aria-hidden="true">⧉</span>
+              </button>
+            </div>
+
+            <!-- Single re-framable telemetry line (fixed height — zero layout shift) -->
+            <div class="signal-exit__telemetry" aria-live="polite">
+              <span class="signal-exit__telemetry-label">TELEMETRY</span>
+              <span class="signal-exit__telemetry-line">SYSTEM NOMINAL · 7 BUILDS · ALL SIGNALS GREEN</span>
+            </div>
+          </div>
+
+          <!-- Locked base row: copyright in place + one-shot exit pill bottom-right -->
+          <div class="signal-exit__base">
+            <p class="signal-exit__copyright"><strong>MENT © <span data-year>2026</span></strong> Montasir Karim</p>
+
+            <button type="button" id="signalExitPill" class="signal-exit__pill"
+              aria-label="Copy contact email to clipboard — hold, drag up, or press Enter">
+              <svg class="signal-exit__ring" viewBox="0 0 34 34" aria-hidden="true">
+                <circle class="signal-exit__ring-bg" cx="17" cy="17" r="16" />
+                <circle class="signal-exit__ring-fg" cx="17" cy="17" r="16" data-r="16" />
+              </svg>
+              <span class="signal-exit__pill-label">hello@monumeeent.dev</span>
+              <span class="signal-exit__pill-hint" aria-hidden="true">HOLD / ↑</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================================================================
+       OVERLAYS
+       ====================================================================== -->
+  <div id="drawerBackdrop" class="scrim" aria-hidden="true"></div>
+
+
+
+  <!-- Toast with animated undo -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastMsg">Item removed</span>
+    <button type="button" id="toastUndo" class="toast__undo" hidden>Undo</button>
+  </div>
+
+  <!-- Project detail drawer -->
+  <aside id="projectDrawer" class="drawer" aria-label="Project details" aria-hidden="true">
+    <div class="drawer__head">
+      <span id="drawerTag" class="kicker detail__tag">Category</span>
+      <button type="button" id="closeDrawer" class="icon-btn" aria-label="Close project details">✕</button>
+    </div>
+    <h3 id="drawerTitle" class="h2 detail__title">Project</h3>
+    <figure id="drawerCover" class="detail__cover" hidden>
+      <img id="drawerCoverImg" src="" alt="" width="800" height="500" />
+    </figure>
+    <p id="drawerDesc" class="detail__desc"></p>
+    <div id="drawerMeta" class="detail__meta"></div>
+    <div id="drawerActions" class="detail__actions"></div>
+  </aside>
+
+  <!-- Mobile navigation drawer -->
+  <aside id="mobileDrawer" class="drawer drawer--nav" aria-label="Menu" aria-hidden="true">
+    <div class="drawer__head">
+      <span class="kicker">MENT · Menu</span>
+      <button type="button" id="closeMobileDrawer" class="icon-btn" aria-label="Close menu">✕</button>
+    </div>
+    <nav class="drawer__links" aria-label="Mobile">
+      <a class="drawer__link" href="#home"><small>01</small> Home</a>
+      <a class="drawer__link" href="#work"><small>02</small> Work</a>
+      <a class="drawer__link" href="#about"><small>03</small> About</a>
+      <a class="drawer__link" href="#contact"><small>04</small> Contact</a>
+      <a class="drawer__link" href="projects.html"><small>05</small> All Projects</a>
+    </nav>
+    <div class="drawer__foot">
+      <a class="btn btn--ghost btn--sm" href="#contact">Start a project</a>
+      <span class="kicker">@monumeeent</span>
+    </div>
+  </aside>
+
+  <!-- Command palette -->
+  <div id="cmdModal" class="cmd-modal" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="cmd-panel">
+      <div class="cmd-panel__head">
+        <span class="kicker">Quick Shortcuts</span>
+        <button type="button" id="closeCmd" class="kicker">ESC</button>
+      </div>
+      <div class="cmd-list">
+        <button type="button" class="cmd-item" data-action="top"><span>Jump to Top</span><span>G H</span></button>
+        <button type="button" class="cmd-item" data-action="work"><span>View Work</span><span>G W</span></button>
+        <button type="button" class="cmd-item" data-action="projects"><span>Open All Projects</span><span>G P</span></button>
+        <button type="button" class="cmd-item" data-action="search"><span>Search Projects</span><span>/</span></button>
+        <button type="button" class="cmd-item" data-action="theme"><span>Toggle Light / Dark</span><span>T</span></button>
+        <button type="button" class="cmd-item" data-action="replay"><span>Replay Signature Light</span><span>R</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

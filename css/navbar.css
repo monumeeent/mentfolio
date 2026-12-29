@@ -1,0 +1,523 @@
+/* navbar.css · connected: tokens.css, layout.css, components.css · used by index.html + projects.html */
+/* navbar — floating pill, gliding indicator, theme squash, mobile drawer, command palette, search unroll */
+/* Navigation & overlays for MENT portfolio · last edit 2026-12-27 */
+
+/* ==========================================================================
+   1. FLOATING PILL SHELL
+   The shell is pinned to the very top of the screen and reserves its own band
+   (--nav-band) so the hero starts *below* the navbar — nothing else ever
+   shares that row. On scroll the pill shrinks inside the band (sticky feel)
+   and gains a solid backdrop so content sliding underneath reads cleanly.
+   ========================================================================== */
+.nav-shell {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-nav);
+  height: var(--nav-band);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: height 0.4s var(--ease-spring), background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease;
+  border-bottom: 1px solid transparent;
+}
+
+/* Sticky state: the band closes into a hairline bar behind the shrunken pill */
+.nav-shell.is-scrolled {
+  height: var(--nav-band-scrolled);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  border-bottom-color: var(--border-subtle);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.nav-pill {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: min(92vw, 760px);
+  height: var(--nav-height);
+  padding: 4px 6px 4px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass-strong);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: var(--shadow-pill);
+  transition: width 0.45s var(--ease-spring), height 0.4s var(--ease-spring), padding 0.4s var(--ease-spring), background 0.4s ease, border-color 0.4s ease;
+}
+
+/* Scroll: the pill itself becomes visibly slimmer (height, padding, width) */
+.nav-shell.is-scrolled .nav-pill {
+  width: min(86vw, 620px);
+  height: var(--nav-height-scrolled);
+  padding: 2px 4px 2px 6px;
+}
+
+.nav-shell.is-scrolled .nav-tab {
+  padding: 4px 10px;
+  font-size: 0.74rem;
+}
+
+.nav-shell.is-scrolled .nav-brand__mark {
+  width: 24px;
+  height: 24px;
+}
+
+.nav-shell.is-scrolled .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+
+
+
+/* ==========================================================================
+   2. BRAND (collapses to MENT on scroll)
+   ========================================================================== */
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  border-radius: var(--radius-pill);
+  padding-right: 2px;
+}
+
+.nav-brand__mark {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--text);
+}
+
+.nav-brand__mark svg {
+  width: 16px;
+  height: 16px;
+}
+
+.nav-brand__text {
+  display: grid;
+  line-height: 1.1;
+  max-width: 160px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.4s var(--ease-spring), opacity 0.3s ease;
+}
+
+.nav-brand__full {
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: -0.01em;
+}
+
+.nav-brand__sub {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.nav-shell.is-scrolled .nav-brand__text {
+  max-width: 0;
+  opacity: 0;
+}
+
+/* ==========================================================================
+   3. GLIDING TAB INDICATOR
+   ========================================================================== */
+.nav-tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  opacity: 0.1;
+  pointer-events: none;
+  transform: translateX(var(--ind-x, 0px));
+  width: var(--ind-w, 0px);
+  transition: transform 0.38s var(--ease-spring), width 0.38s var(--ease-spring), opacity 0.2s ease;
+}
+
+.nav-indicator.is-hidden {
+  opacity: 0;
+}
+
+.nav-tab {
+  position: relative;
+  z-index: 1;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.nav-tab:hover,
+.nav-tab[aria-current="true"],
+.nav-tab.is-active {
+  color: var(--text);
+}
+
+/* ==========================================================================
+   4. ACTION GROUP (cmd, theme squash, menu)
+   ========================================================================== */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  color: var(--text);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.22s var(--ease-squash);
+}
+
+.icon-btn:hover {
+  background: var(--surface-glass-hover);
+  border-color: var(--border-strong);
+}
+
+.icon-btn:active {
+  transform: scale(0.9);
+}
+
+.icon-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Rule 4 — header budget: the right cluster on desktop is search + ONE mode
+   trigger (the theme toggle). The command palette stays available via the
+   Ctrl/Cmd+K shortcut and the search field, but its extra button is hidden so
+   the capsule never rivals the hero signature. */
+.icon-btn--cmd {
+  display: none;
+}
+
+/* Theme squash toggle — icons morph, button squashes on press */
+.toggle-squash {
+  overflow: hidden;
+}
+
+.toggle-squash:active {
+  transform: scaleX(1.22) scaleY(0.8);
+}
+
+.toggle-squash__icon {
+  position: absolute;
+  transition: transform 0.4s var(--ease-squash), opacity 0.3s ease;
+}
+
+.toggle-squash__icon--sun {
+  transform: translateY(0) rotate(0deg);
+  opacity: 1;
+}
+
+.toggle-squash__icon--moon {
+  transform: translateY(140%) rotate(-40deg);
+  opacity: 0;
+}
+
+html[data-theme="light"] .toggle-squash__icon--sun {
+  transform: translateY(-140%) rotate(40deg);
+  opacity: 0;
+}
+
+html[data-theme="light"] .toggle-squash__icon--moon {
+  transform: translateY(0) rotate(0deg);
+  opacity: 1;
+}
+
+/* Mobile menu trigger (hamburger → X morph) */
+.menu-trigger {
+  display: none;
+}
+
+.menu-trigger__line {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 1.6px;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: center;
+  transition: transform 0.35s var(--ease-spring), opacity 0.2s ease;
+}
+
+.menu-trigger__line:nth-child(1) {
+  transform: translate(-50%, -50%) translateY(-4px);
+}
+
+.menu-trigger__line:nth-child(2) {
+  transform: translate(-50%, -50%) translateY(4px);
+}
+
+.menu-trigger[aria-expanded="true"] .menu-trigger__line:nth-child(1) {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.menu-trigger[aria-expanded="true"] .menu-trigger__line:nth-child(2) {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* ==========================================================================
+   5. SCRIM + DRAWER (mobile nav & project detail share the shell)
+   ========================================================================== */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html[data-theme="light"] .scrim {
+  background: rgba(35, 42, 48, 0.42);
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: var(--z-drawer);
+  width: min(100vw, 480px);
+  height: 100%;
+  height: 100dvh;
+  padding: clamp(24px, 5vw, 40px);
+  background: var(--bg-elevated);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateX(102%);
+  transition: transform 0.45s var(--ease-spring);
+}
+
+.drawer.is-open {
+  transform: translateX(0);
+}
+
+.drawer--nav {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-4);
+}
+
+.drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.drawer__links {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.drawer__link {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 10px 4px;
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 9vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: color 0.2s ease, padding-left 0.3s var(--ease-spring);
+}
+
+.drawer__link small {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+}
+
+.drawer__link:hover,
+.drawer__link:focus-visible {
+  color: var(--accent);
+  padding-left: 10px;
+}
+
+.drawer__foot {
+  display: grid;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
+/* ==========================================================================
+   6. COMMAND PALETTE
+   ========================================================================== */
+.cmd-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding: clamp(72px, 14vh, 140px) 16px 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.cmd-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cmd-panel {
+  width: min(100%, 460px);
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-8px) scale(0.98);
+  transition: transform 0.3s var(--ease-spring);
+}
+
+.cmd-modal.is-open .cmd-panel {
+  transform: translateY(0) scale(1);
+}
+
+.cmd-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 8px;
+}
+
+.cmd-list {
+  display: grid;
+  gap: 2px;
+}
+
+.cmd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  text-align: left;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.cmd-item:hover,
+.cmd-item:focus-visible {
+  background: var(--surface-glass-hover);
+}
+
+.cmd-item span:last-child {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-faint);
+}
+
+/* ==========================================================================
+   7. NAV SEARCH — the single search control, expanding inline in the pill row
+   Collapsed: just the icon button (32px). Open: the pill grows leftward into
+   a compact input that slides in beside the icon. No floating duplicate.
+   ========================================================================== */
+.nav-search {
+  display: flex;
+  align-items: center;
+  width: 32px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  transition: width 0.42s var(--ease-spring);
+}
+
+.nav-search.is-open {
+  width: min(52vw, 220px);
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  padding-left: 10px;
+}
+
+.nav-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 0.78rem;
+  color: var(--text);
+  opacity: 0;
+  transition: opacity 0.25s ease 0.1s;
+}
+
+.nav-search.is-open .nav-search__input {
+  opacity: 1;
+}
+
+.nav-search__btn {
+  flex-shrink: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.nav-search.is-open .nav-search__btn {
+  border-color: transparent;
+  background: transparent;
+}
+
+.nav-search__btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.nav-shell.is-scrolled .nav-search {
+  width: 28px;
+}
+
+.nav-shell.is-scrolled .nav-search.is-open {
+  width: min(46vw, 190px);
+}

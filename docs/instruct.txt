@@ -1,0 +1,89 @@
+MENT PORTFOLIO — SETUP & RUN GUIDE (Git Bash)
+=============================================
+Target: Windows 10 (4 GB RAM) + Git Bash, plus any static host.
+No bundler, no paid services, no build step required to run.
+
+1. REQUIREMENTS
+---------------
+- Git for Windows (includes Git Bash)
+- A modern browser (Chrome, Edge, Firefox, Safari)
+- Optional, only to regenerate assets: Python 3.10+ with Pillow (`pip install pillow`)
+
+2. OPEN IN GIT BASH
+-------------------
+cd /e/MentFolio
+# or: cd "$(dirname "$0")" if you copied this file next to the project
+
+3. SERVE LOCALLY (pick one)
+---------------------------
+# Python (already installed if you used the asset tools)
+python -m http.server 8080 --bind 127.0.0.1
+# → open http://127.0.0.1:8080/index.html
+
+# Node (if Python is unavailable)
+npx serve -l 8080 .
+
+# VS Code Live Server extension
+# right-click index.html → "Open with Live Server"
+
+IMPORTANT: split ES modules cannot load from file:// in Chrome/Firefox.
+Always use a local server (or a host) rather than double-clicking index.html.
+
+4. STOP THE SERVER
+------------------
+Ctrl + C in the terminal running the server.
+
+5. REGENERATE ASSETS (optional)
+-------------------------------
+python tools/prep_assets.py     # MEBG.webp cutout, signature.svg trace, og-image.jpg
+python tools/prep_covers.py     # 7 project cover SVGs
+node tools/check_js.mjs         # syntax-check every module in js/
+
+Source images expected at the repo root:
+  MEBG.jpeg        — portrait (1024x1024)
+  Signature.jpeg   — handwritten signature (1469x672)
+
+6. CUSTOMISE IN 60 SECONDS
+--------------------------
+- Identity, email, socials ......... js/data/projects.js → PROFILE
+- Projects ......................... js/data/projects.js → PROJECTS (one object per build)
+- Colours / spacing / type ......... css/tokens.css (OLED dark + Spring Meadow light)
+- Contact endpoint ................. index.html → <form id="contactForm" data-endpoint="https://...">
+- Social URLs ...................... js/data/projects.js → PROFILE.socials + footer links in both HTML files
+- Fonts ............................ <link> tags in both HTML files (Instrument Serif, Inter, JetBrains Mono)
+
+7. DEPLOY (ZERO COST)
+---------------------
+Drag the whole folder into Netlify Drop, connect GitHub Pages, or Cloudflare Pages.
+No build command; publish directory is the project root.
+
+GitHub Pages (Git Bash):
+  git init
+  git add .
+  git commit -m "MENT portfolio v2"
+  git branch -M main
+  git remote add origin https://github.com/monumeeent/<repo>.git
+  git push -u origin main
+  # repo Settings → Pages → Deploy from branch → main / (root)
+
+8. TROUBLESHOOTING
+------------------
+- Blank page / "Failed to load module script":
+    You opened file:// — serve via http instead (step 3).
+- Signature intro never finishes:
+    Confirm assets/svg/signature.svg exists and is reachable (Network tab).
+- No particles:
+    Expected on low-power mode (prefers-reduced-motion, pointer: coarse, ≤4 cores/GB, or width < 768).
+- Theme resets on reload:
+    localStorage is blocked (private mode) — session-only by design.
+- Drawer opens then closes immediately:
+    Check that a project card's `data-project-id` matches an id in PROJECTS.
+
+9. QUICK KEYBOARD REFERENCE
+---------------------------
+Ctrl/Cmd + K   Command palette
+G then H       Home            G then W / P   Projects
+/              Search unroll
+T              Toggle theme    R              Replay signature
+Esc            Close overlays
+Arrow Left/Right on a tray chip → reorder

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-hidden="true">
+
+  <defs>
+    <radialGradient id="vig" cx="50%" cy="42%" r="75%">
+      <stop offset="0%" stop-color="#a1b5d8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#fffcf7" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="500" fill="#08090b"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="800" height="500" fill="url(#vig)"/>
+  <path d="M 205.0 172.0 Q 315.0 121.0 425.0 118.0" fill="none" stroke="#fffcf7" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M 425.0 118.0 Q 542.5 125.0 660.0 180.0" fill="none" stroke="#fffcf7" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M 205.0 172.0 Q 240.0 229.5 275.0 335.0" fill="none" stroke="#fffcf7" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M 425.0 118.0 Q 465.0 180.0 505.0 290.0" fill="none" stroke="#fffcf7" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M 660.0 180.0 Q 582.5 211.0 505.0 290.0" fill="none" stroke="#fffcf7" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M 505.0 290.0 Q 592.5 305.0 680.0 368.0" fill="none" stroke="#fffcf7" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M 275.0 335.0 Q 325.0 356.5 375.0 426.0" fill="none" stroke="#fffcf7" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M 375.0 426.0 Q 440.0 334.0 505.0 290.0" fill="none" stroke="#fffcf7" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M 275.0 335.0 Q 390.0 288.5 505.0 290.0" fill="none" stroke="#fffcf7" stroke-opacity="0.22" stroke-width="1.5"/>
+  <rect x="130" y="140" width="150" height="64" rx="14" fill="#111316" fill-opacity="0.9" stroke="#a1b5d8" stroke-opacity="0.7" stroke-width="1.5"/>
+  <rect x="146" y="156" width="68" height="8" rx="4" fill="#a1b5d8" fill-opacity="0.85"/>
+  <rect x="146" y="174" width="102" height="6" rx="3" fill="#fffcf7" fill-opacity="0.28"/>
+  <rect x="360" y="90" width="130" height="56" rx="14" fill="#111316" fill-opacity="0.9" stroke="#738290" stroke-opacity="0.7" stroke-width="1.5"/>
+  <rect x="376" y="106" width="58" height="8" rx="4" fill="#738290" fill-opacity="0.85"/>
+  <rect x="376" y="124" width="88" height="6" rx="3" fill="#fffcf7" fill-opacity="0.28"/>
+  <rect x="600" y="150" width="120" height="60" rx="14" fill="#111316" fill-opacity="0.9" stroke="#c2d8b9" stroke-opacity="0.7" stroke-width="1.5"/>
+  <rect x="616" y="166" width="54" height="8" rx="4" fill="#c2d8b9" fill-opacity="0.85"/>
+  <rect x="616" y="184" width="82" height="6" rx="3" fill="#fffcf7" fill-opacity="0.28"/>
+  <rect x="190" y="300" width="170" height="70" rx="14" fill="#111316" fill-opacity="0.9" stroke="#c2d8b9" stroke-opacity="0.7" stroke-width="1.5"/>
+  <rect x="206" y="316" width="76" height="8" rx="4" fill="#c2d8b9" fill-opacity="0.85"/>
+  <rect x="206" y="334" width="116" height="6" rx="3" fill="#fffcf7" fill-opacity="0.28"/>
+  <rect x="430" y="250" width="150" height="80" rx="14" fill="#111316" fill-opacity="0.9" stroke="#a1b5d8" stroke-opacity="0.7" stroke-width="1.5"/>
+  <rect x="446" y="266" width="68" height="8" rx="4" fill="#a1b5d8" fill-opacity="0.85"/>
+  <rect x="446" y="284" width="102" height="6" rx="3" fill="#fffcf7" fill-opacity="0.28"/>
+  <rect x="620" y="340" width="120" height="56" rx="14" fill="#111316" fill-opacity="0.9" stroke="#738290" stroke-opacity="0.7" stroke-width="1.5"/>
+  <rect x="636" y="356" width="54" height="8" rx="4" fill="#738290" fill-opacity="0.85"/>
+  <rect x="636" y="374" width="82" height="6" rx="3" fill="#fffcf7" fill-opacity="0.28"/>
+  <rect x="310" y="400" width="130" height="52" rx="14" fill="#111316" fill-opacity="0.9" stroke="#a1b5d8" stroke-opacity="0.7" stroke-width="1.5"/>
+  <rect x="326" y="416" width="58" height="8" rx="4" fill="#a1b5d8" fill-opacity="0.85"/>
+  <rect x="326" y="434" width="88" height="6" rx="3" fill="#fffcf7" fill-opacity="0.28"/>
+
+</svg>

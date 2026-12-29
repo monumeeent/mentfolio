@@ -1,0 +1,236 @@
+/* layout.css · connected: base.css, navbar.css, hero-stage.css, components.css, responsive.css */
+/* layout — section rhythm, container, grid primitives, page root, footer */
+/* Page shell for index.html + projects.html · last edit 2026-12-27 */
+
+/* ==========================================================================
+   1. PAGE ROOT & HEADER OFFSET
+   ========================================================================== */
+#pageRoot {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+.page-main {
+  padding-top: clamp(104px, 12vw, 136px);
+}
+
+/* ==========================================================================
+   2. CONTAINER & SECTION RHYTHM
+   ========================================================================== */
+.container {
+  width: min(100% - 40px, var(--container));
+  margin-inline: auto;
+}
+
+.container--narrow {
+  width: min(100% - 40px, 820px);
+  margin-inline: auto;
+}
+
+.section {
+  position: relative;
+  padding-block: clamp(64px, 9vw, 120px);
+}
+
+/* Rope layering (mentCode): the rope layer is z-index 1 inside #pageRoot and
+   pointer-events:none; #main is z 2 so the rope never slices typography,
+   cards or filter pills. Only the hero stage sits below the rope (z 0) so the
+   "r" tail descent is visible. */
+#main {
+  position: relative;
+  z-index: 2;
+}
+
+#stats,
+#work,
+#about,
+#contact {
+  position: relative;
+  z-index: 3;
+}
+
+/* Inline flow band between the hero and the slip row: keeps the rope's
+   right-rail descent readable without ever crossing card boxes. */
+.section-flow-band {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.section--tight {
+  padding-block: clamp(40px, 6vw, 72px);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.section-head__text {
+  display: grid;
+  gap: 10px;
+  max-width: 620px;
+}
+
+.section-index {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+}
+
+.section-index::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+/* ==========================================================================
+   3. GRID PRIMITIVES (8-pt gutters)
+   ========================================================================== */
+.grid {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.grid--asym {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.span-4 {
+  grid-column: span 4;
+}
+
+.span-5 {
+  grid-column: span 5;
+}
+
+.span-6 {
+  grid-column: span 6;
+}
+
+.span-7 {
+  grid-column: span 7;
+}
+
+.span-8 {
+  grid-column: span 8;
+}
+
+.span-12 {
+  grid-column: span 12;
+}
+
+/* ==========================================================================
+   4. TWO-COLUMN EDITORIAL SPLIT (about)
+   ========================================================================== */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 6vw, 80px);
+  align-items: start;
+}
+
+.split__aside {
+  position: sticky;
+  top: 120px;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.stack--lg {
+  gap: var(--space-3);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.cluster--between {
+  justify-content: space-between;
+}
+
+/* Vertical rhythm helpers (8-pt grid) */
+.mt-1 { margin-top: var(--space-1); }
+.mt-2 { margin-top: var(--space-2); }
+.mt-3 { margin-top: var(--space-3); }
+.mt-6 { margin-top: var(--space-6); }
+
+/* ==========================================================================
+   5. FOOTER
+   ========================================================================== */
+.site-footer {
+  position: relative;
+  border-top: 1px solid var(--border);
+  padding-block: var(--space-4) 96px;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.site-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.site-footer__links a {
+  transition: color var(--dur-fast) ease;
+}
+
+.site-footer__links a:hover {
+  color: var(--text);
+}
+
+/* ==========================================================================
+   6. PAGE HEADER (projects.html)
+   ========================================================================== */
+.page-hero {
+  padding-block: clamp(24px, 4vw, 48px) clamp(24px, 4vw, 40px);
+  display: grid;
+  gap: var(--space-2);
+  max-width: 760px;
+}
+
+.page-hero .display {
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+}
