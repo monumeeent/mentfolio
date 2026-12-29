@@ -54,7 +54,7 @@ export function initContactForm({ showToast = () => { } } = {}) {
     submitBtn?.classList.remove('is-loading', 'is-success');
     submitBtn?.removeAttribute('disabled');
     setProgress(0);
-    setLabel('Send Message →');
+    setLabel('Transmit Brief →');
   };
 
   const validate = () => {
@@ -63,15 +63,15 @@ export function initContactForm({ showToast = () => { } } = {}) {
     const message = messageInput?.value.trim() || '';
 
     if (name.length < 2) {
-      setError('Please add your name.', nameInput);
+      setError('Name — at least 2 characters.', nameInput);
       return null;
     }
     if (!EMAIL_RE.test(email)) {
-      setError('That email doesn’t look right.', emailInput);
+      setError('Email — use the name@domain.com format.', emailInput);
       return null;
     }
     if (message.length < 10) {
-      setError('A little more detail helps — at least 10 characters.', messageInput);
+      setError('Brief — at least 10 characters (problem, timeline, or constraint).', messageInput);
       return null;
     }
     setError('');
@@ -111,7 +111,7 @@ export function initContactForm({ showToast = () => { } } = {}) {
       if (ok) {
         submitBtn?.classList.remove('is-loading');
         submitBtn?.classList.add('is-success');
-        setLabel('✓ Message Sent');
+        setLabel('✓ Brief Sent');
         form.reset();
         window.setTimeout(resetButton, 2600);
         return;
@@ -119,7 +119,7 @@ export function initContactForm({ showToast = () => { } } = {}) {
 
       resetButton();
       setLabel('Open Mail App →');
-      window.setTimeout(() => setLabel('Send Message →'), 3200);
+      window.setTimeout(() => setLabel('Transmit Brief →'), 3200);
     };
 
     if (endpoint) {

@@ -1,9 +1,9 @@
 /* tokens.css · connected: reset.css, base.css, all component sheets · loaded first in cascade */
-/* tokens — Design tokens: 8-pt grid, type scale, Spring Meadow palette, glass + motion vars */
-/* Single source of truth for theme values (OLED dark default ↔ Spring Meadow light) · last edit 2026-12-27 */
+/* tokens — BRUTALIST SPATIAL TERMINAL: pure OLED #000000 void, 1px hairline coordinate field,
+   strict typographic hierarchy, hairline-focus design · last edit 2026-12-29 */
 
 /* ==========================================================================
-   1. ROOT — OLED PITCH BLACK (DEFAULT)
+   1. ROOT — BRUTALIST SPATIAL TERMINAL (OLED PITCH BLACK, DEFAULT)
    ========================================================================== */
 :root {
   color-scheme: dark;
@@ -17,75 +17,89 @@
   --space-8: 64px;
   --space-12: 96px;
 
-  /* Modular fluid type scale */
-  --text-display: clamp(2.7rem, 7vw, 6.1rem);
-  --text-h2: clamp(2rem, 4.5vw, 3.5rem);
-  --text-h3: clamp(1.25rem, 2vw, 1.7rem);
+  /* Modular fluid type scale — raw typographic tension */
+  --text-display: clamp(2.8rem, 8vw, 7rem);
+  --text-h2: clamp(2rem, 5vw, 4.2rem);
+  --text-h3: clamp(1.3rem, 2.2vw, 1.9rem);
+  --text-statement: clamp(1.6rem, 4vw, 3.4rem);
   --text-body: clamp(0.95rem, 1.1vw, 1.06rem);
   --text-small: 0.875rem;
   --text-mono: 0.75rem;
+  --text-micro: 0.64rem;
 
   /* Families */
   --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
-  /* Motion curves */
+  /* Motion curves — short, interruptible, mechanical */
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-squash: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 180ms;
-  --dur-mid: 380ms;
-  --dur-slow: 700ms;
+  --ease-hair: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-mid: 320ms;
+  --dur-slow: 600ms;
 
-  /* Surface & ink */
+  /* The void is the interface: pure OLED black, zero wash, zero glow */
   --bg: #000000;
-  --bg-elevated: #0a0a0c;
-  --bg-sunken: #050506;
-  --surface-glass: rgba(255, 255, 255, 0.045);
-  --surface-glass-strong: rgba(20, 22, 26, 0.72);
-  --surface-glass-hover: rgba(255, 255, 255, 0.08);
-  --surface-inset: rgba(255, 255, 255, 0.035);
-  --border: rgba(255, 255, 255, 0.11);
-  --border-strong: rgba(255, 255, 255, 0.24);
-  --border-subtle: rgba(255, 255, 255, 0.06);
+  --bg-elevated: #000000;
+  --bg-sunken: #000000;
+
+  /* Structural hairlines — the only "chrome" in the system */
+  --line: rgba(255, 255, 255, 0.12);
+  /* 1px structural hairline (Prompt 1 spec) */
+  --line-strong: rgba(255, 255, 255, 0.3);
+  /* hover / active hairline */
+  --line-subtle: rgba(255, 255, 255, 0.06);
+  /* internal dividers */
+  --line-bright: #ffffff;
+  /* focus / active coordinate */
+
+  /* Legacy surface/border aliases (kept so older sheets stay valid) */
+  --surface-glass: transparent;
+  --surface-glass-strong: rgba(0, 0, 0, 0.82);
+  --surface-glass-hover: rgba(255, 255, 255, 0.05);
+  --surface-inset: transparent;
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --border-subtle: var(--line-subtle);
 
   /* Ink */
-  --text: #fffcf7;
-  --text-muted: rgba(255, 252, 247, 0.6);
-  --text-faint: rgba(255, 252, 247, 0.38);
-  --text-invert: #0a0b0d;
+  --text: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.68);
+  --text-faint: rgba(255, 255, 255, 0.52); /* ≥ 5.1:1 on #000 — WCAG AA for small text */
+  --text-invert: #000000;
 
-  /* Spring Meadow accents (restrained) */
+  /* Accents — kept deliberately restrained (index numerals + focus only) */
   --accent: #a1b5d8;
   --accent-2: #c2d8b9;
   --accent-3: #738290;
   --accent-4: #e4f0d0;
 
-  /* Signature / rope — Rule 1: crisp #FFFFFF ink on OLED #000000, no synthetic bloom.
-     The hand-off node (--rope-node) is the only luminance accent on the hero. */
+  /* Signature / rope — crisp #FFFFFF ink on OLED #000000, no bloom */
   --rope-color: #ffffff;
   --rope-node: #ffffff;
   --rope-track: rgba(255, 255, 255, 0.16);
   --hero-portrait-rim: rgba(255, 255, 255, 0.34);
 
-  /* Effects */
-  --spotlight: rgba(161, 181, 216, 0.16);
-  --sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, transparent 30%, transparent 72%, rgba(255, 255, 255, 0.05) 100%);
-  --shadow-card: 0 24px 60px -28px rgba(0, 0, 0, 0.85);
-  --shadow-pill: 0 16px 40px -20px rgba(0, 0, 0, 0.7);
-  --grain-opacity: 0.05;
-  --wash-1: rgba(161, 181, 216, 0.11);
-  --wash-2: rgba(194, 216, 185, 0.05);
+  /* Effects — deliberately empty in the terminal */
+  --spotlight: transparent;
+  --sheen: none;
+  --shadow-card: none;
+  --shadow-pill: none;
+  --grain-opacity: 0;
+  --wash-1: transparent;
+  --wash-2: transparent;
 
   /* Portrait grade */
   --portrait-filter: grayscale(100%) contrast(1.12) brightness(0.95);
 
-  /* Radii */
-  --radius-sm: 12px;
-  --radius-md: 18px;
-  --radius-lg: 24px;
-  --radius-pill: 999px;
+  /* Radii — the terminal has NO rounded chrome */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-pill: 0px;
 
   /* Layers */
   --z-ambient: 0;
@@ -99,39 +113,33 @@
   --z-intro: 130;
 
   /* Layout */
-  --container: 1120px;
-  --nav-top: 0px;
-  --nav-top-scrolled: 0px;
-  --nav-height: 44px;
-  --nav-height-scrolled: 34px;
-  --nav-band: 88px;            /* fixed nav band: pill + air; nothing else lives here */
-  --nav-band-scrolled: 58px;   /* sticky state: slimmer band with hairline */
-  --hero-top: var(--nav-band); /* hero starts below the nav band */
-  --tray-drag-x: 0px;
-  --tray-drag-y: 0px;
+  --container: 1240px;
+  --nav-band: 72px;
+  /* fixed nav band: hairline bar + air */
+  --nav-band-scrolled: 52px;
+  --hero-top: var(--nav-band);
+  --gutter: clamp(16px, 3.6vw, 52px);
 }
 
 /* ==========================================================================
-   2. LIGHT THEME — SPRING MEADOW EDITORIAL
+   2. LIGHT THEME — same terminal, inverted ink (kept for parity; brutalist)
    ========================================================================== */
 html[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #fffcf7;
-  --bg-elevated: #f6f2ea;
-  --bg-sunken: #efeae0;
-  --surface-glass: rgba(255, 252, 247, 0.66);
-  --surface-glass-strong: rgba(255, 253, 249, 0.82);
-  --surface-glass-hover: rgba(115, 130, 144, 0.1);
-  --surface-inset: rgba(115, 130, 144, 0.07);
-  --border: rgba(115, 130, 144, 0.24);
-  --border-strong: rgba(115, 130, 144, 0.46);
-  --border-subtle: rgba(115, 130, 144, 0.14);
+  --bg: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #ffffff;
+
+  --line: rgba(20, 23, 26, 0.14);
+  --line-strong: rgba(20, 23, 26, 0.4);
+  --line-subtle: rgba(20, 23, 26, 0.07);
+  --line-bright: #14171a;
 
   --text: #14171a;
-  --text-muted: #55616c;
-  --text-faint: #7b8792;
-  --text-invert: #fffcf7;
+  --text-muted: rgba(20, 23, 26, 0.7);
+  --text-faint: rgba(20, 23, 26, 0.46);
+  --text-invert: #ffffff;
 
   --accent: #738290;
   --accent-2: #5f8554;
@@ -142,14 +150,6 @@ html[data-theme="light"] {
   --rope-node: #14171a;
   --rope-track: rgba(20, 23, 26, 0.2);
   --hero-portrait-rim: rgba(20, 23, 26, 0.28);
-
-  --spotlight: rgba(115, 130, 144, 0.16);
-  --sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, transparent 32%, transparent 72%, rgba(115, 130, 144, 0.08) 100%);
-  --shadow-card: 0 24px 50px -30px rgba(40, 52, 60, 0.35);
-  --shadow-pill: 0 14px 34px -20px rgba(40, 52, 60, 0.4);
-  --grain-opacity: 0.03;
-  --wash-1: rgba(161, 181, 216, 0.28);
-  --wash-2: rgba(194, 216, 185, 0.34);
 
   --portrait-filter: grayscale(100%) contrast(1.06) brightness(1.02);
 }

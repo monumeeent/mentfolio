@@ -6,6 +6,9 @@ import { PROJECTS, PROFILE, CATEGORIES, INDEX_SLIPS, filterProjects, getProject 
 /* CATEGORIES is exported for consumers that build filter bars dynamically. */
 import { initSignatureRope } from './motion/signature-rope.js';
 import { initAmbientCanvas, detectLowPower } from './motion/ambient-canvas.js';
+import { initPreviewStage } from './motion/preview-stage.js';
+import { initBustCloud } from './motion/bust-cloud.js';
+import { initHeroMeta } from './ui/hero-meta.js';
 import {
   initMagneticButtons,
   initSpotlights,
@@ -20,7 +23,6 @@ import { initFocusTray } from './ui/focus-tray.js';
 import { initContactForm } from './ui/contact-form.js';
 import { initCardMotifs } from './ui/card-motifs.js';
 import { initSignalExit } from './ui/signal-exit.js';
-import { initHeroAnchorType } from './motion/hero-anchor-type.js';
 
 const page = document.body.dataset.page || 'home';
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -122,8 +124,9 @@ function createIndexRow(project, pos) {
   row.dataset.category = project.category;
   row.dataset.lowram = String(!!project.lowRam);
   row.dataset.static = String(!!project.zeroCostStatic);
-  row.setAttribute('role', 'listitem');
-  row.setAttribute('aria-label', `${project.title} — ${project.tag}. Open details.`);
+  // Native <button> keeps its implicit button role (listitem on a button is invalid ARIA);
+  // the ledger itself is a role=list of rows, so wrap semantics stay intact.
+  row.setAttribute('aria-label', `${project.title} — ${project.tag}. ${project.short}. Open case study.`);
 
   const idx = document.createElement('span');
   idx.className = 'index-row__idx';
@@ -165,33 +168,45 @@ function initIndexStage() {
   const ledger = document.getElementById('indexLedger');
   const img = document.getElementById('indexStageImg');
   const cap = document.getElementById('indexStageCap');
+  const stack = document.getElementById('indexStageStack');
+  const frame = document.getElementById('indexStageFrame');
   if (!ledger || !img) return { setActive() {} };
 
-  const setActive = (id) => {
-    ledger.querySelectorAll('.index-row').forEach((r) =>
-      r.classList.toggle('is-active', r.dataset.projectId === id)
-    );
-    const p = getProject(id);
-    if (p) {
-      img.src = p.cover;
-      img.alt = `${p.title} diagram`;
-      if (cap) cap.textContent = p.title;
+  // Shared-element preview controller: crossfade + pointer-velocity skew,
+  // debounced sweeps, cancellable swaps (see js/motion/preview-stage.js).
+  return initPreviewStage({
+    ledger,
+    img,
+    cap,
+    stack,
+    frame,
+    coverFor: (id) => {
+      const p = getProject(id);
+      return p ? { title: p.title, cover: p.cover, stack: p.stack } : null;
+    },
+  });
+}
+
+/* ---- keyboard ledger navigation: ArrowUp / ArrowDown move, Enter opens ---- */
+function initLedgerKeyboard({ onOpen }) {
+  const ledger = document.getElementById('indexLedger');
+  if (!ledger) return;
+  ledger.addEventListener('keydown', (e) => {
+    const rows = Array.from(ledger.querySelectorAll('.index-row'));
+    const i = rows.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      rows[(i + 1 + rows.length) % rows.length]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      rows[(i - 1 + rows.length) % rows.length]?.focus();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      const row = e.target.closest?.('.index-row');
+      if (!row) return;
+      e.preventDefault();
+      onOpen?.(getProject(row.dataset.projectId));
     }
-  };
-
-  const first = ledger.querySelector('.index-row');
-  if (first) setActive(first.dataset.projectId);
-
-  ledger.addEventListener('mouseover', (e) => {
-    const r = e.target.closest('.index-row');
-    if (r) setActive(r.dataset.projectId);
   });
-  ledger.addEventListener('focusin', (e) => {
-    const r = e.target.closest('.index-row');
-    if (r) setActive(r.dataset.projectId);
-  });
-
-  return { setActive };
 }
 
 /* ==========================================================================
@@ -288,7 +303,6 @@ function initProjectDrawer() {
   const close = () => {
     if (!drawer.classList.contains('is-open')) return;
     drawer.classList.remove('is-open');
-    drawer.setAttribute('aria-hidden', 'true');
     scrim?.classList.remove('is-open');
     document.body.classList.remove('is-locked');
     const url = new URL(window.location.href);
@@ -296,7 +310,10 @@ function initProjectDrawer() {
       url.searchParams.delete('project');
       window.history.replaceState({}, '', url);
     }
+    // Return focus BEFORE hiding from AT (aria-hidden on a focused subtree
+    // is an a11y violation).
     lastFocus?.focus?.();
+    drawer.setAttribute('aria-hidden', 'true');
   };
 
   closeBtn?.addEventListener('click', close);
@@ -537,7 +554,7 @@ function renderIndexSlips() {
     // Filter the grid to the build then scroll it into view (falls back to #work)
     window.location.hash = '';
     const work = document.getElementById('work');
-    const card = document.querySelector(`.project-card[data-project-id="${target}"]`);
+    const card = document.querySelector(`.index-row[data-project-id="${target}"], .project-card[data-project-id="${target}"]`);
     if (card) card.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
     else work?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   });
@@ -610,14 +627,33 @@ function boot() {
 
   if (page === 'home') {
     initHeroOrbit({ onOpenProject: drawer.open });
-    // Hero "MENT" wordmark as a vector-editor glyph: draggable anchor nodes +
-    // scripted light/dome beats on a low-luminance 2D canvas. Non-destructive
-    // (aria-hidden, gated off under reduced-motion / low-power). The returned
-    // handle is fire-and-forget here; the loop parks itself off-screen.
-    initHeroAnchorType(
-      document.querySelector('#orbitStage .hero__anchor-host'),
-      { lowPower }
-    );
+
+    // 3D bust point cloud — dead-centre in the hero void. Scroll-linked: the
+    // cloud disperses as the hero exits and the signature pulls into the rail.
+    const stage = document.getElementById('orbitStage');
+    const bust = initBustCloud({
+      canvas: document.getElementById('bustCanvas'),
+      stage,
+      lowPower,
+    });
+    if (bust.ready) {
+      let bustRaf = 0;
+      const updateBust = () => {
+        bustRaf = 0;
+        bust.setScroll(Math.min(1, Math.max(0, window.scrollY / Math.max(1, window.innerHeight))));
+      };
+      window.addEventListener('scroll', () => {
+        if (!bustRaf) bustRaf = requestAnimationFrame(updateBust);
+      }, { passive: true });
+      updateBust();
+    }
+
+    // Hero edge micro-metadata: live clock + scroll index (00 / 04) + rail
+    initHeroMeta({ showToast: nav.showToast });
+
+    // Keyboard ledger navigation: ArrowUp / ArrowDown move, Enter opens
+    initLedgerKeyboard({ onOpen: drawer.open });
+
     // Queue strip: hairline reorder strip that reorders the 01 ledger in place
     initFocusTray({
       ids: grids.getOrder(),

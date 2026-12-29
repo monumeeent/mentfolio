@@ -1,92 +1,46 @@
-﻿/* responsive.css Â· connected: all sheets Â· loaded last so breakpoints override cleanly */
-/* responsive â€” 1024 / 768 / 560 breakpoints, touch targets, hero + grid collapse */
-/* Mobile & low-RAM layout tuning for MENT portfolio Â· last edit 2026-12-27 */
+/* responsive.css · connected: all sheets · loaded last so breakpoints override cleanly */
+/* responsive — BRUTALIST SPATIAL TERMINAL: 1024 / 768 / 560 / 390 breakpoints,
+   44px touch targets, hero + index collapse, zero horizontal overflow · last edit 2026-12-29 */
 
 /* ==========================================================================
    1. LARGE TABLET ≤ 1024px
    ========================================================================== */
 @media (max-width: 1024px) {
-  .hero__stage {
-    height: calc(100svh - var(--hero-top));
-    max-height: 780px;
-  }
-
-  .hero__signature {
-    width: min(88vw, 900px);
-    top: 30%;
-  }
-
-  .portrait {
-    height: min(64%, 560px);
-  }
-
-  .split {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-
-  .split__aside {
-    position: static;
-  }
+  .hero__stage { height: calc(100svh - var(--hero-top)); max-height: 820px; }
+  .hero__signature { width: min(90vw, 900px); }
+  .portrait { height: min(58%, 540px); }
+  .split { grid-template-columns: 1fr; gap: 40px; }
+  .split__aside { position: static; }
 }
 
 /* ==========================================================================
    2. TABLET / MOBILE NAV ≤ 900px
    ========================================================================== */
 @media (max-width: 900px) {
-  .nav-tabs {
-    display: none;
-  }
-
-  .nav-pill {
-    width: min(96vw, 560px);
-  }
-
-  .nav-shell.is-scrolled .nav-pill {
-    width: min(92vw, 460px);
-  }
-
-  .menu-trigger {
-    display: inline-grid;
-  }
-
-  .nav-brand__text {
-    max-width: 140px;
-  }
+  .nav-tabs { display: none; }
+  .menu-trigger { display: inline-grid; }
+  .nav-brand__text { max-width: 140px; }
 }
 
 /* ==========================================================================
    3. MOBILE ≤ 768px
    ========================================================================== */
 @media (max-width: 768px) {
-  .section {
-    padding-block: 56px;
-  }
+  .section { padding-block: 48px; }
 
   .slips,
-  .grid--4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-  /* No stagger on tablet/mobile — rows stack flat and read top → bottom */
-  .project-card--narrow {
-    --stagger: 0px;
-  }
+  .slip { border-left: 0; border-bottom: 1px solid var(--line); }
+  .slip:nth-child(odd) { border-right: 1px solid var(--line); }
+  .slip:nth-last-child(-n+2) { border-bottom: 0; }
 
-  /* Zero-box index collapses to a single column; the sticky right-column
-     stage becomes a static block above the ledger (still one stage). */
-  .index-board {
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
-  }
-
-  .index-stage {
-    position: static;
-    order: -1;
-  }
+  /* Index collapses to a single column; the stage becomes a static block above */
+  .index-board { grid-template-columns: 1fr; gap: var(--space-4); }
+  .index-stage { position: static; order: -1; }
 
   .index-row {
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
     grid-template-areas:
       "idx title open"
       ". thesis ."
@@ -95,9 +49,7 @@
     padding: 18px 8px;
   }
 
-  .grid--asym {
-    grid-template-columns: 1fr;
-  }
+  .grid--asym { grid-template-columns: 1fr; }
 
   .span-4,
   .span-5,
@@ -107,154 +59,133 @@
   .span-12,
   .project-card--wide,
   .project-card--narrow,
-  .project-card--half {
-    grid-column: 1 / -1;
-  }
+  .project-card--half { grid-column: 1 / -1; }
 
-  .project-card {
-    min-height: 0;
-  }
+  .project-card { min-height: 0; }
+  .project-card--narrow { --stagger: 0px; }
 
-  .form__row {
-    grid-template-columns: 1fr;
-  }
+  .form__row { grid-template-columns: 1fr; }
 
-  .site-footer__inner {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+  .site-footer__inner { flex-direction: column; align-items: flex-start; }
 
-  /* Hero: full-bleed stage; identity + CTA + search stay pinned inside the stage */
-  .hero {
-    padding-top: var(--hero-top);
-  }
+  /* Hero: full-bleed stage; edge metadata stays pinned inside */
+  .hero { padding-top: var(--hero-top); }
+  .hero__stage { height: calc(100svh - var(--hero-top)); min-height: 560px; max-height: 800px; }
+  .hero__signature { width: min(96vw, 720px); }
+  .portrait { height: min(54%, 480px); }
 
-  .hero__stage {
-    height: calc(100svh - var(--hero-top));
-    min-height: 560px;
-    max-height: 760px;
-  }
-
-  .hero__signature {
-    width: min(96vw, 720px);
-    top: 32%;
-  }
-
-  .portrait {
-    height: min(60%, 500px);
-  }
-
-  .hero__corner--tl { top: 14px; left: 14px; }
+  .hero__corner--tl { top: 14px; left: var(--gutter); }
+  .hero__corner--tr { top: 14px; right: var(--gutter); }
+  .hero__corner--br { bottom: 14px; right: var(--gutter); }
   .hero__corner-name { font-size: 1.05rem; }
   .hero__corner-sub { font-size: 0.58rem; }
-  .hero .hero__cta { left: 14px; bottom: 16px; padding: 12px 18px; font-size: 0.82rem; }
+  .hero__corner--tl .hero__corner-sub { display: none; } /* keep the top edge micro */
+  .hero__meta-line { font-size: 0.58rem; }
 
-  .glass-card {
-    border-radius: var(--radius-md);
-  }
-
-  .tray {
-    padding: 18px;
-  }
-
-  .toast {
-    bottom: 82px;
-    max-width: calc(100vw - 24px);
-  }
+  .toast { bottom: 76px; max-width: calc(100vw - 24px); }
 }
 
 /* ==========================================================================
    4. SMALL PHONE ≤ 560px
    ========================================================================== */
 @media (max-width: 560px) {
-
   .container,
-  .container--narrow {
-    width: calc(100% - 28px);
-  }
+  .container--narrow { width: calc(100% - 28px); }
 
-  .hero__stage {
-    height: calc(100svh - var(--hero-top));
-    min-height: 520px;
-    max-height: 700px;
-  }
+  .hero__stage { height: calc(100svh - var(--hero-top)); min-height: 520px; max-height: 740px; }
+  .portrait { height: min(50%, 420px); }
+  .hero__signature { width: min(108vw, 640px); }
 
-  .portrait {
-    height: min(56%, 440px);
-  }
-
-  .hero__signature {
-    width: 108vw;
-    top: 34%;
-  }
-
+  .hero__corner--tr { display: none; } /* coordinates + clock yield on phones */
   .hero__corner-name { font-size: 0.95rem; }
-  .hero__corner-sub { display: none; }
-  .hero .hero__cta { left: 12px; bottom: 14px; padding: 11px 16px; font-size: 0.76rem; }
+  .hero .hero__cta { left: var(--gutter); bottom: 16px; }
 
-  .slips {
-    grid-template-columns: 1fr;
-  }
+  .slips { grid-template-columns: 1fr; }
+  .slip { border-right: 0 !important; }
+  .slip:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .slip:last-child { border-bottom: 0; }
 
-  .contact-card {
-    padding: 20px;
-  }
+  .manifesto { font-size: clamp(1.35rem, 6.4vw, 1.8rem); }
 
-  .submit-btn {
-    width: 100%;
-    justify-self: stretch;
-  }
+  .form__row { gap: 20px; }
+  .submit-btn { width: 100%; justify-self: stretch; }
+  .form .cluster { display: grid; grid-template-columns: 1fr; }
+  .form .cluster .btn { width: 100%; }
 
-  .drawer {
-    border-left: 0;
-  }
+  .drawer { border-left: 0; }
+  #projectDrawer { width: 100vw; }
+
+  .filter-bar { width: 100%; }
+  .filter-btn { flex: 1 1 auto; text-align: center; }
 }
 
 /* ==========================================================================
-   5. COARSE POINTER (touch) â€” bigger hit targets
+   5. 390px FLOOR — zero horizontal overflow, 44px tap targets
+   ========================================================================== */
+@media (max-width: 420px) {
+  .hero__corner--tl { max-width: 58vw; }
+  .hero__corner-sub { display: none; }
+  .hero__progress-track { width: 84px; }
+
+  .section-head { flex-direction: column; align-items: flex-start; }
+  .section-head--hairline .filter-bar { width: 100%; }
+
+  .index-row {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "idx title open"
+      ". thesis thesis"
+      ". stack year";
+  }
+
+  .index-row__stack { white-space: normal; }
+
+  .queue-strip__chips { gap: 4px; }
+  .tray-chip { font-size: 0.58rem; }
+
+  .manifesto-foot { flex-direction: column; border-bottom: 0; }
+  .manifesto-link { border-left: 0; border-bottom: 1px solid var(--line); padding-left: 0; }
+  .manifesto-link:last-child { border-bottom: 0; }
+
+  .cmd-panel { width: 100%; }
+}
+
+/* ==========================================================================
+   6. COARSE POINTER (touch) — 44px+ hit targets
    ========================================================================== */
 @media (pointer: coarse) {
-
   .nav-tab,
   .filter-btn,
-  .icon-btn {
-    min-height: 44px;
-  }
+  .icon-btn,
+  .slip,
+  .index-row,
+  .tray-chip,
+  .manifesto-link,
+  .index-trigger,
+  .btn--sm { min-height: 44px; }
 
-  .nav-tab {
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .tray-chip {
-    padding-block: 11px;
-  }
+  .nav-tab { display: inline-flex; align-items: center; }
+  .tray-chip { padding-block: 11px; }
+  .drawer__link { min-height: 56px; }
+  .tray-chip__grip { display: none; }
 }
 
 /* ==========================================================================
-   6. PRINT â€” plain readable document (resume-friendly)
+   7. PRINT — plain readable document (resume-friendly)
    ========================================================================== */
 @media print {
-
   .nav-shell,
   .rope-layer,
   #particleCanvas,
+  .hero__bust,
   .film-grain,
   .ambient-wash,
   .toast,
   .scrim,
   .drawer,
-  .cmd-modal {
-    display: none !important;
-  }
+  .cmd-modal,
+  .field-grid { display: none !important; }
 
-  body {
-    background: #fff;
-    color: #000;
-  }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
+  body { background: #fff; color: #000; }
+  .reveal { opacity: 1; transform: none; }
 }

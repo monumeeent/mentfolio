@@ -1,21 +1,27 @@
 # DESIGN — MENT Portfolio
 
-> The look, the feel, and the exact values. Source of truth for values is `css/tokens.css`.
-> One file: concept → tokens → components → motion.
+> BRUTALIST SPATIAL TERMINAL · The look, the feel, and the exact values. Source of truth for values is `css/tokens.css`.
+> One file: concept → tokens → components → motion → jury pitch.
+
+---
+
+## 0. Jury pitch (2 sentences)
+
+**MENT is a Brutalist Spatial Terminal**: one coordinate field on pure OLED `#000000` — no cards, no glow, no SaaS chrome — where a single continuous thread ties the calligraphic signature to a hairline editorial index and an adaptive point-cloud bust. The signature writes itself, then its `"r"` tail becomes the scroll rail while the WebGL cloud re-projects through GPU shader uniforms at capped DPR, scaling density down on 4 GB hardware and snapping to a static frame under reduced motion.
 
 ---
 
 ## 1. Concept
 
-**Quiet software for loud screens.** MENT is the portfolio of Montasir Karim (`@monumeeent`), an indie app maker who ships minimal tools. OLED-black, calm, fast, tactile.
+**Brutalist Spatial Terminal.** MENT is the portfolio of Montasir Karim (`@monumeeent`), an indie app maker who ships minimal tools. Pure OLED black, razor-thin hairlines, raw typographic tension, and one relentless spatial thread.
 
 Three ideas drive every decision:
 
-1. **Editorial restraint** — one monumental headline, generous negative space, serif display against small mono labels.
-2. **Layered glass** — frosted panels with `1px` borders and a pointer spotlight; depth from restraint, not glow.
-3. **One signature gesture** — the handwritten signature writes itself left→right *behind the portrait*, then its final `"r"` tail becomes a scroll rope that weaves down the page.
+1. **One coordinate field** — `1px` structural hairlines (`--line` = `rgba(255,255,255,0.12)`) divide the whole page; sections open on a full-width hairline; the only "chrome" in the system.
+2. **Raw typographic tension** — a brutal high-contrast statement (manifesto), serif display against small mono coordinate labels; zero boxes.
+3. **One relentless thread** — the signature writes left→right dead-centre, then its `"r"` tail becomes a scroll rail; the 3D bust point cloud disperses as the hero exits.
 
-**Avoided on purpose:** neon glow spam, purple-blue AI gradients, pill overload, emoji icons, autoplay video.
+**Avoided on purpose:** cards, glass blur, glow spam, purple-blue gradients, pill overload, emoji icons, autoplay video.
 
 ---
 
@@ -203,3 +209,49 @@ Families: Instrument Serif (display, italic via `em`), Inter (UI), JetBrains Mon
 - Skip link → `#main`; focus-visible sage outline; hit targets ≥ 44 px on coarse pointers.
 - Toast `role="status"`, form errors `role="alert"`; colour never the only signal.
 - Voice: short, certain, no exclamation marks, sign-off `@monumeeent`.
+---
+
+## 9. Prompt 1–3 Implementation Map (Brutalist Spatial Terminal)
+
+### 9.1 Architecture (Prompt 1)
+
+| Layer | File | Role |
+|-------|------|------|
+| Tokens | `css/tokens.css` | Pure `#000` void, `--line` hairline library, type scale, `--radius-*` = 0, no glow/sheen/shadow |
+| Coordinate field | `css/base.css` → `.field-grid` | Fixed 1px vertical hairlines (≥1025px), the only persistent chrome |
+| Nav | `css/navbar.css` | Hairline bar, gliding 1px tab underline, no pill/blur/shadow |
+| Hero | `css/hero-stage.css` | Full-viewport void; dead-centre signature + bust; 4 edge metadata corners |
+| Index | `css/components.css` §4/§5b | Hairline-divided rows, shared sticky preview stage, no card boxes |
+| Manifesto | `css/components.css` §4b `.manifesto` | One brutal typographic statement |
+| Contact | `css/components.css` §7 `.form--terminal` | Raw bottom-hairline inputs over `#000`, inline validation |
+| Responsive | `css/responsive.css` | 1024 / 768 / 560 / 420 (390px floor), 44px coarse targets, zero overflow |
+
+### 9.2 WebGL / Motion (Prompt 2)
+
+- **`js/motion/bust-cloud.js`** — raw WebGL point cloud (Fibonacci sphere, deterministic seed `1337`): scroll-linked `uScroll`/`uDisperse` uniforms, pointer-velocity skew, damped+reversible states.
+  - DPR clamp: `min(devicePixelRatio, 1.75 desktop / 1 mobile)`.
+  - Density tiers: mobile/low-power `6 000`, ≤8 cores `14 000`, else `24 000` points.
+  - Pause: `IntersectionObserver` (offscreen) + `visibilitychange` (tab hidden).
+  - Disposal: `dispose()` deletes buffers, shaders, program, observers, listeners.
+  - `prefers-reduced-motion: reduce` → draws a single static frame.
+- **`js/motion/preview-stage.js`** — shared-element preview: debounced crossfade, cancellable swaps, pointer-velocity skew (max ±4°), touch falls back to tap.
+- **`js/ui/hero-meta.js`** — live local clock + scroll index `00 / 04` + 1px progress rail (rAF-throttled).
+- **Signature→rail thread** — existing `js/motion/signature-rope.js` (resize-synced geometry + `stroke-dashoffset` scroll driver) continues uninterrupted; the hero signature now sits dead-centre.
+
+### 9.3 Jury harden (Prompt 3)
+
+- **Copy**: `js/data/projects.js` rewritten artifact-first (problem, stack, constraint); `INDEX_SLIPS` specs updated; zero exclamation marks.
+- **A11y**: `index-row` is a native `<button>` (removed invalid `role="listitem"`); drawer returns focus **before** `aria-hidden="true"`; drawer is `role="dialog" aria-modal="true" aria-labelledby`.
+- **Contrast**: `--text-faint` raised to `rgba(255,255,255,0.52)` (≈ 5.1:1 on `#000`, WCAG AA).
+- **Focus**: global `:focus-visible` ring → `1px solid var(--line-bright)` (crisp hairline).
+- **First paint / social**: OG image dimensions, Twitter title/description/image, preconnect + `display=swap`.
+
+### 9.4 Prioritized patch list (next-step candidates)
+
+| P | Selector / file | Change |
+|---|-----------------|--------|
+| P0 | `css/components.css` `.axiom*`, `js/main.js` `initAxiomLenses` | Dead code from removed philosophy lenses — delete when safe |
+| P1 | `js/motion/bust-cloud.js` | Bundle a real `assets/model.glb` loader (GLTF) replacing the procedural sphere |
+| P1 | `js/motion/signature-rope.js` | Remove `is-band` opacity drop once the rail never crosses slip cards |
+| P2 | `css/navbar.css` `.nav-search` | Make the search panel a full-width hairline sheet on ≤900px |
+| P2 | `index.html` | Add `canonical` + JSON-LD Person schema |

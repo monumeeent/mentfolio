@@ -1,14 +1,14 @@
 /* motion.css · connected: all component sheets, js/motion/* · loaded last in cascade */
-/* motion — reduced-motion overrides, low-power mode, interruptible micro-interaction hooks */
-/* Accessibility & performance floor for MENT portfolio · last edit 2026-12-27 */
+/* motion — BRUTALIST SPATIAL TERMINAL: reduced-motion floor, low-power mode,
+   interruptible micro-interaction hooks, focus-ring consistency · last edit 2026-12-29 */
 
 /* ==========================================================================
    1. REDUCED MOTION — HARD FLOOR
+   Static high-contrast states: reveal shown, signature fully drawn, rope
+   state still tied to scroll (state, not motion), canvas snap to still frame.
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  html { scroll-behavior: auto; }
 
   *,
   *::before,
@@ -19,57 +19,30 @@
     scroll-behavior: auto !important;
   }
 
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
-
-  .portrait.is-skeleton::after {
-    animation: none;
-  }
+  .reveal { opacity: 1; transform: none; }
+  .portrait.is-skeleton::after { animation: none; }
 
   .rope-live {
     stroke-dasharray: none !important;
     stroke-dashoffset: 0 !important;
   }
+
+  .index-stage__frame { transform: none; }
 }
 
 /* ==========================================================================
    2. LOW-POWER MODE (set on <html> by main.js for 4 GB RAM / mobile)
    ========================================================================== */
-html.low-power * {
-  scroll-behavior: auto;
-}
-
-html.low-power .ambient-wash {
-  opacity: 0.7;
-}
-
-html.low-power .nav-pill {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-html.low-power .glass-card::before {
-  display: none;
-}
+html.low-power * { scroll-behavior: auto; }
+html.low-power .ambient-wash { display: none; }
 
 /* ==========================================================================
    3. INTERRUPTIBLE MICRO-INTERACTION HOOKS
    ========================================================================== */
-/* Cards bloom open on hover (expandable card affordance) */
-.project-card__desc {
-  transition: max-height 0.45s var(--ease-spring), opacity 0.35s ease;
-}
-
-.project-card.is-expanded .project-card__cover {
-  aspect-ratio: 16 / 7;
-}
+.project-card__desc { transition: opacity 0.3s ease; }
 
 /* Tilt surfaces pause their own transition while dragging */
-[data-tilt].is-dragging {
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
+[data-tilt].is-dragging { transition: border-color 0.2s ease; }
 
 /* Button progress fill resets when success settles */
 .submit-btn:not(.is-loading) .submit-btn__fill {
@@ -79,14 +52,11 @@ html.low-power .glass-card::before {
 /* Section highlight driven by the rope milestone pass */
 .section.is-lit .section-index::before {
   width: 44px;
-  transition: width 0.5s var(--ease-spring);
+  transition: width 0.45s var(--ease-spring);
 }
 
-/* View-transition-free page crossfade (supports browsers without the API) */
-html.page-leaving body {
-  opacity: 0;
-  transition: opacity 0.22s ease;
-}
+/* View-transition-free page crossfade */
+html.page-leaving body { opacity: 0; transition: opacity 0.2s ease; }
 
 /* ==========================================================================
    4. FOCUS-RING CONSISTENCY FOR KEYBOARD USERS
@@ -95,7 +65,11 @@ html.page-leaving body {
 .filter-btn:focus-visible,
 .tray-chip:focus-visible,
 .cmd-item:focus-visible,
-.drawer__link:focus-visible {
-  outline: 2px solid var(--accent-2);
+.drawer__link:focus-visible,
+.index-row:focus-visible,
+.slip:focus-visible,
+.manifesto-link:focus-visible,
+.hero__cta:focus-visible {
+  outline: 1px solid var(--line-bright);
   outline-offset: 3px;
 }
