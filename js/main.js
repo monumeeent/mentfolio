@@ -7,7 +7,7 @@ import { PROJECTS, PROFILE, CATEGORIES, INDEX_SLIPS, filterProjects, getProject 
 import { initSignatureRope } from './motion/signature-rope.js';
 import { initAmbientCanvas, detectLowPower } from './motion/ambient-canvas.js';
 import { initPreviewStage } from './motion/preview-stage.js';
-import { initBustCloud } from './motion/bust-cloud.js';
+import { initSignatureRail } from './motion/signature-rail.js';
 import { initHeroMeta } from './ui/hero-meta.js';
 import {
   initMagneticButtons,
@@ -605,7 +605,10 @@ function boot() {
   const drawer = initProjectDrawer();
   const grids = initProjectGrids();
 
-  const signature = initSignatureRope();
+  // The scroll rope + write-mask module used to own #heroSignature. The hero is now
+  // owned by the signature → hairline-rail morph (initSignatureRail below), so the
+  // rope module is skipped on home to avoid two controllers writing the same node.
+  const signature = page === 'home' ? { play() {} } : initSignatureRope();
 
   const nav = initNavbar({
     onSearch: (query) => {
@@ -628,25 +631,15 @@ function boot() {
   if (page === 'home') {
     initHeroOrbit({ onOpenProject: drawer.open });
 
-    // 3D bust point cloud — dead-centre in the hero void. Scroll-linked: the
-    // cloud disperses as the hero exits and the signature pulls into the rail.
-    const stage = document.getElementById('orbitStage');
-    const bust = initBustCloud({
-      canvas: document.getElementById('bustCanvas'),
-      stage,
-      lowPower,
+    // Signature → hairline-rail morph (replaces the old bust cloud/blob): at
+    // scroll 0 the real signature.svg sits centred over the portrait; scrolling
+    // unspools its tail into the 1px coordinate rail on the right edge.
+    // Layout is cached on (debounced) resize; scroll only writes GPU props.
+    initSignatureRail({
+      sigEl: document.getElementById('heroSignature'),
+      stage: document.getElementById('orbitStage'),
+      railEl: document.getElementById('heroRail'),
     });
-    if (bust.ready) {
-      let bustRaf = 0;
-      const updateBust = () => {
-        bustRaf = 0;
-        bust.setScroll(Math.min(1, Math.max(0, window.scrollY / Math.max(1, window.innerHeight))));
-      };
-      window.addEventListener('scroll', () => {
-        if (!bustRaf) bustRaf = requestAnimationFrame(updateBust);
-      }, { passive: true });
-      updateBust();
-    }
 
     // Hero edge micro-metadata: live clock + scroll index (00 / 04) + rail
     initHeroMeta({ showToast: nav.showToast });

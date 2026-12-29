@@ -1,7 +1,9 @@
 /* js/ui/hero-meta.js · connected: js/main.js, index.html (#heroClock, #heroScrollIndex, #heroProgressFill)
    code type: ui module · exports: initHeroMeta
    purpose: hero edge micro-metadata — live local clock + scroll index (00 / 04)
-   with a 1px progress rail; scroll updates are rAF-throttled and idempotent · last edit 2026-12-29 */
+   with a 1px progress rail. Section offsets + doc height are CACHED on (debounced)
+   resize; scroll only reads window.scrollY and writes text/transform (no reflow).
+   · last edit 2026-12-29 */
 
 const SECTIONS = ['home', 'stats', 'work', 'about', 'contact'];
 
@@ -24,30 +26,46 @@ export function initHeroMeta({ showToast = () => { } } = {}) {
     clockTimer = window.setInterval(tickClock, 1000);
   }
 
+  /* ---- cached layout metrics — never read inside scroll/rAF ---- */
+  let vh = window.innerHeight;
+  let docMax = 1;
+  // [{ top, bottom }] in page space, one per section
+  let bands = [];
+
+  const measure = () => {
+    vh = window.innerHeight;
+    docMax = Math.max(1, document.documentElement.scrollHeight - vh);
+    const y = window.scrollY;
+    bands = SECTIONS.map((id) => {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { top: r.top + y, bottom: r.bottom + y };
+    });
+  };
+
   /* ---- scroll index: 00 / 04 → 04 / 04 as the active section changes ---- */
   let raf = 0;
+  let lastActive = -1;
   const update = () => {
     raf = 0;
     const y = window.scrollY;
-    const vh = window.innerHeight;
+    const probeTop = y + vh * 0.45;
+    const probeBottom = y + vh * 0.1;
 
-    // Find the section currently under the top third of the viewport
     let active = 0;
-    SECTIONS.forEach((id, i) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      if (r.top <= vh * 0.45 && r.bottom > vh * 0.1) active = i;
+    bands.forEach((b, i) => {
+      if (!b) return;
+      if (b.top <= probeTop && b.bottom > probeBottom) active = i;
     });
 
-    if (indexEl) {
+    if (indexEl && active !== lastActive) {
+      lastActive = active;
       indexEl.textContent = `${String(active).padStart(2, '0')} / 04`;
     }
 
     if (fillEl) {
-      const doc = document.documentElement;
-      const max = Math.max(1, doc.scrollHeight - vh);
-      fillEl.style.transform = `scaleX(${Math.min(1, Math.max(0, y / max)).toFixed(4)})`;
+      fillEl.style.transform = `scaleX(${Math.min(1, Math.max(0, y / docMax)).toFixed(4)})`;
     }
   };
 
@@ -55,15 +73,26 @@ export function initHeroMeta({ showToast = () => { } } = {}) {
     if (!raf) raf = requestAnimationFrame(update);
   };
 
+  let resizeT = 0;
+  const onResize = () => {
+    window.clearTimeout(resizeT);
+    resizeT = window.setTimeout(() => {
+      measure();
+      onScroll();
+    }, 150);
+  };
+
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
+  window.addEventListener('resize', onResize, { passive: true });
+  measure();
   update();
 
   return {
     destroy() {
       window.clearInterval(clockTimer);
+      window.clearTimeout(resizeT);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
       if (raf) cancelAnimationFrame(raf);
     },
   };

@@ -168,15 +168,14 @@
       <section id="home" class="hero" aria-label="Intro">
         <h1 class="sr-only">MENT — Montasir Karim · Brutalist Spatial Terminal</h1>
         <div class="hero__stage" id="orbitStage">
-          <!-- 3D bust point cloud (WebGL) — dead-centre spatial tension -->
-          <canvas id="bustCanvas" class="hero__bust" aria-hidden="true"></canvas>
-
-          <!-- "MENT" wordmark as a vector-editor glyph (Bezier anchor-type). JS mounts a
-               .hero__anchor canvas here; low-luminance, aria-hidden. -->
-          <div class="hero__anchor-host" aria-hidden="true"></div>
-
-          <!-- Signature write: traced SVG, revealed left → right, behind the bust -->
+          <!-- Signature → hairline-rail morph: the real assets/svg/signature.svg sits
+               centred over the portrait; on scroll its tail unspools into the 1px
+               vertical coordinate rail on the right edge (#heroRail). -->
           <div class="hero__signature" id="heroSignature" aria-hidden="true"></div>
+          <svg id="heroRail" class="hero__rail" aria-hidden="true" focusable="false">
+            <path class="rail-track" d="" />
+            <path class="rail-live" d="" />
+          </svg>
 
           <!-- Portrait cutout — monochrome bust, rises into the signature -->
           <div class="portrait" id="portrait">

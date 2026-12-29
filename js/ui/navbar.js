@@ -28,17 +28,38 @@ export function initNavbar({ onSearch = null, onReplaySignature = null, toggleTh
   /* ------------------------------------------------------------------------
      1. Floating pill — shrink on scroll, collapse title
      ------------------------------------------------------------------------ */
+  // Cache the hero height OUTSIDE scroll/rAF — reading offsetHeight per frame
+  // forces a reflow on every scroll event. Re-measured (debounced) on resize.
+  const heroEl = document.getElementById('home');
+  let heroH = heroEl ? heroEl.offsetHeight : window.innerHeight;
+  let heroResizeT = 0;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(heroResizeT);
+    heroResizeT = window.setTimeout(() => {
+      heroH = heroEl ? heroEl.offsetHeight : window.innerHeight;
+    }, 150);
+  }, { passive: true });
+
   let scrollQueued = false;
+  let lastScrolled = null;
+  let lastPastCta = null;
   const onScroll = () => {
     if (scrollQueued) return;
     scrollQueued = true;
     requestAnimationFrame(() => {
       scrollQueued = false;
-      shell?.classList.toggle('is-scrolled', window.scrollY > 24);
+      const y = window.scrollY;
+      const scrolled = y > 24;
+      if (scrolled !== lastScrolled) {
+        lastScrolled = scrolled;
+        shell?.classList.toggle('is-scrolled', scrolled);
+      }
       // Rule 3: past 15% of the hero the Explore Work pill collapses to a cue.
-      const hero = document.getElementById('home');
-      const heroH = hero ? hero.offsetHeight : window.innerHeight;
-      document.body.classList.toggle('is-past-hero-cta', window.scrollY > heroH * 0.15);
+      const pastCta = y > heroH * 0.15;
+      if (pastCta !== lastPastCta) {
+        lastPastCta = pastCta;
+        document.body.classList.toggle('is-past-hero-cta', pastCta);
+      }
     });
   };
   window.addEventListener('scroll', onScroll, { passive: true });

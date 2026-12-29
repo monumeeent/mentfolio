@@ -3,7 +3,10 @@
    dead-centre calligraphic signature + 3D bust, edge micro-metadata corners · last edit 2026-12-29 */
 
 /* ==========================================================================
-   1. HERO SIGNATURE WRITE (dead-centre, behind the bust)
+   1. HERO SIGNATURE → HAIRLINE-RAIL MORPH
+   At scroll 0 the real signature.svg sits centred over the portrait. Scrolling
+   unspools its tail into a 1px vertical coordinate rail on the right edge
+   (#heroRail). Motion is GPU-only: transforms + stroke-dashoffset.
    Rule 1: crisp #FFFFFF ink on #000000 — NO bloom, NO drop-shadow, NO blur.
    ========================================================================== */
 .hero__signature {
@@ -18,8 +21,8 @@
   pointer-events: none;
   color: var(--rope-color);
   opacity: 1;
-  transition: transform 0.45s var(--ease-spring), color 0.45s var(--ease-spring);
-  will-change: transform;
+  transition: color 0.45s var(--ease-spring);
+  will-change: transform, opacity;
 }
 
 .hero__signature svg {
@@ -29,8 +32,41 @@
   overflow: visible;
 }
 
-.hero__signature .sig-write-path {
+.hero__signature .sig-write-path,
+.hero__signature .sig-morph-path {
   fill: currentColor;
+}
+
+/* The 1px coordinate rail on the right edge of the stage. The live path is
+   drawn top → bottom via stroke-dashoffset (GPU-only, no layout work). */
+.hero__rail {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.hero__rail .rail-track {
+  fill: none;
+  stroke: var(--rail-color);
+  stroke-width: var(--rail-weight);
+  vector-effect: non-scaling-stroke;
+  opacity: 0.35;
+}
+
+.hero__rail .rail-live {
+  fill: none;
+  stroke: var(--rail-color-live);
+  stroke-width: var(--rail-weight);
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: butt;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__signature { transition: none; }
 }
 
 /* ==========================================================================
@@ -108,20 +144,10 @@
   background: var(--bg);
 }
 
-/* ---- 3D bust point-cloud canvas: dead-centre spatial tension ---- */
+/* ---- 3D bust point cloud REMOVED — see .hero__rail (signature → rail morph).
+   Kept only so a stale #bustCanvas in older markup stays invisible. ---- */
 .hero__bust {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-
-.hero__bust.is-ready {
-  opacity: 1;
+  display: none;
 }
 
 /* ---- portrait cutout: bottom-anchored monochrome bust ---- */

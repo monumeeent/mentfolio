@@ -529,13 +529,26 @@ function buildRope(layer, pageRoot, opts) {
  */
 function createScrollDriver(rope, sectionHook) {
   let queued = false;
+  // Layout metrics are cached OUTSIDE scroll/rAF (reading scrollHeight/innerHeight
+  // per scroll frame forces a reflow). Re-measured only on debounced resize.
+  let docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  let heroH = Math.max(1, window.innerHeight);
+  const measure = () => {
+    docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    heroH = Math.max(1, window.innerHeight);
+  };
+  let resizeT = 0;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeT);
+    resizeT = window.setTimeout(measure, 150);
+  }, { passive: true });
+
   const driver = {
     rope,
+    measure,
     update() {
       queued = false;
-      const doc = document.documentElement;
-      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const heroH = Math.max(1, window.innerHeight);
+      const maxScroll = docMax;
 
       // Rule 2 — the hero exit (0 → 1 viewport) is the hand-off window: the
       // dashed curve detaches from the relay node and pulls to the slip band.

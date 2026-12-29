@@ -55,6 +55,15 @@ export function initHeroOrbit({ onOpenProject = null } = {}) {
     const PORT_MAX_X = 8;
     const PORT_MAX_Y = 6;
 
+    // Cache the stage rect OUTSIDE pointermove — reading it per move forces a
+    // reflow on every pointer sample. Re-measured (debounced) on resize only.
+    let rect = stage.getBoundingClientRect();
+    let resizeT = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeT);
+      resizeT = window.setTimeout(() => { rect = stage.getBoundingClientRect(); }, 150);
+    }, { passive: true });
+
     const apply = () => {
       raf = 0;
       signature?.style.setProperty('--sig-drift-x', `${(nx * SIG_MAX_X).toFixed(1)}px`);
@@ -64,9 +73,10 @@ export function initHeroOrbit({ onOpenProject = null } = {}) {
     };
 
     stage.addEventListener('pointermove', (e) => {
-      const r = stage.getBoundingClientRect();
-      nx = (e.clientX - r.left) / r.width - 0.5;
-      ny = (e.clientY - r.top) / r.height - 0.5;
+      if (e.pointerType === 'touch') return;
+      if (!rect.width || !rect.height) return;
+      nx = (e.clientX - rect.left) / rect.width - 0.5;
+      ny = (e.clientY - rect.top) / rect.height - 0.5;
       if (!raf) raf = requestAnimationFrame(apply);
     }, { passive: true });
 
