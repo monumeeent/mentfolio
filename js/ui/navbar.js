@@ -29,20 +29,34 @@ export function initNavbar({ onSearch = null, onReplaySignature = null, toggleTh
      1. Floating pill — shrink on scroll, collapse title
      ------------------------------------------------------------------------ */
   // Cache the hero height OUTSIDE scroll/rAF — reading offsetHeight per frame
-  // forces a reflow on every scroll event. Re-measured (debounced) on resize.
+  // forces a reflow on every scroll event. Re-measured on resize via a single
+  // rAF (reads & writes separated; no synchronous layout work in the listener).
   const heroEl = document.getElementById('home');
   let heroH = heroEl ? heroEl.offsetHeight : window.innerHeight;
-  let heroResizeT = 0;
-  window.addEventListener('resize', () => {
-    window.clearTimeout(heroResizeT);
-    heroResizeT = window.setTimeout(() => {
-      heroH = heroEl ? heroEl.offsetHeight : window.innerHeight;
-    }, 150);
-  }, { passive: true });
-
   let scrollQueued = false;
   let lastScrolled = null;
   let lastPastCta = null;
+  let heroResizePending = false;
+  const remeasureHero = () => {
+    if (heroResizePending) return;
+    heroResizePending = true;
+    requestAnimationFrame(() => {
+      heroResizePending = false;
+      if (!heroEl) return;
+      const next = heroEl.offsetHeight;
+      if (next !== heroH) {
+        heroH = next;
+        // Re-evaluate the CTA collapse class once on the new height.
+        const pastCta = window.scrollY > heroH * 0.15;
+        if (pastCta !== lastPastCta) {
+          lastPastCta = pastCta;
+          document.body.classList.toggle('is-past-hero-cta', pastCta);
+        }
+      }
+    });
+  };
+  window.addEventListener('resize', remeasureHero, { passive: true });
+
   const onScroll = () => {
     if (scrollQueued) return;
     scrollQueued = true;
@@ -97,10 +111,18 @@ export function initNavbar({ onSearch = null, onReplaySignature = null, toggleTh
   // On projects.html there is no section spy — keep the Work tab lit.
   if (page === 'projects') setActiveTab('work');
   if (initial) setActiveTab(initial.dataset.tab);
+  // Resize → re-measure the active tab inside ONE rAF (never synchronously in the
+  // resize listener — that forces layout on every resize event).
+  let indResizePending = false;
   window.addEventListener('resize', () => {
-    const active = tabs.find((t) => t.classList.contains('is-active'));
-    if (active) moveIndicator(active);
-  });
+    if (indResizePending) return;
+    indResizePending = true;
+    requestAnimationFrame(() => {
+      indResizePending = false;
+      const active = tabs.find((t) => t.classList.contains('is-active'));
+      if (active) moveIndicator(active);
+    });
+  }, { passive: true });
 
   // Section spy on index.html: highlight nav tab as sections scroll through view
   if (page === 'home' && 'IntersectionObserver' in window) {

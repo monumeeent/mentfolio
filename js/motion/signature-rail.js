@@ -2,8 +2,8 @@
    code type: motion module · exports: initSignatureRail
    purpose: signature → hairline-rail morph. At scroll 0 the real assets/svg/signature.svg sits
    centred over the portrait; scrolling unspools its tail into a 1px vertical coordinate rail on
-   the right edge. Scroll only writes transform/stroke-dashoffset (GPU-composited), geometry is
-   measured ONCE per layout (debounced resize), loop pauses offscreen/hidden, reduced-motion
+   the right edge. Scroll writes transform/stroke-dashoffset only (GPU-composited), geometry is
+   measured ONCE per layout (rAF-debounced resize), loop pauses offscreen/hidden, reduced-motion
    renders a static signature + rail with no animation loop. · last edit 2026-12-29 */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -42,6 +42,10 @@ async function loadSignature() {
   }
 }
 
+/* Module-level guard: initSignatureRail must only observe the DOM once per page,
+   even if callers re-invoke it (prevents duplicate rAF loops / listeners). */
+let initialized = false;
+
 /**
  * @param {{
  *   sigEl: HTMLElement | null,
@@ -51,10 +55,14 @@ async function loadSignature() {
  * }} opts
  */
 export function initSignatureRail({ sigEl = null, stage = null, railEl = null, onProgress = null } = {}) {
-  const fallback = { ready: false, setProgress() { }, dispose() { } };
-  if (!sigEl || !stage) return fallback;
+  const noop = { ready: false, setProgress() { }, dispose() { } };
+  if (!sigEl || !stage || initialized) return noop;
+  initialized = true;
 
   const rail = railEl || document.getElementById('heroRail');
+  const track = rail?.querySelector('.rail-track') || null;
+  const live = rail?.querySelector('.rail-live') || null;
+
   let disposed = false;
   let raf = 0;
   let visible = true;
@@ -63,65 +71,76 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
   let target = 0;
   let started = false;
 
-  /* ---- cached layout metrics — NEVER read inside rAF/scroll ---- */
+  /* ---- cached metrics — NEVER read inside rAF/scroll ---- */
   let stageH = 1;
   let stageW = 1;
   let heroTop = 0;
-  let docMax = 1;
-  let railY0 = 0;
-  let railY1 = 0;
-  let railLen = 0;
-  let sigWidth = 1;
-  let sigHeight = 1;
+  let railLen = 1;
+  let railX = 1;
+  // Last written values — dirty-check so we only touch the DOM when it changes.
+  let lastSigTransform = '';
+  let lastSigOpacity = -1;
+  let lastLiveOffset = -1;
+  let lastLiveOpacity = -1;
 
+  /* One layout read pass. Called on init + rAF-debounced resize only. */
   const measure = () => {
     if (disposed) return;
     const s = stage.getBoundingClientRect();
     stageW = Math.max(1, s.width);
     stageH = Math.max(1, s.height);
     heroTop = s.top + window.scrollY;
-    docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 
-    // Signature is centred over the portrait; the rail begins at the tail's exit
-    // on the right edge of the stage and runs to the stage bottom.
-    const sigRect = sigEl.getBoundingClientRect();
-    sigWidth = Math.max(1, sigRect.width);
-    sigHeight = Math.max(1, sigRect.height);
+    // Rail sits just inside the right edge (inside the gutter → never sub-pixel clipped)
+    const offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-edge-offset')) || 10;
+    railX = Math.max(1, stageW - offset);
+    railLen = Math.max(1, stageH);
 
     if (rail) {
-      const rr = rail.getBoundingClientRect();
-      railY0 = rr.top - s.top + window.scrollY;
-      railY1 = railY0 + rr.height;
-      railLen = Math.max(1, rr.height);
+      rail.setAttribute('viewBox', `0 0 ${stageW.toFixed(0)} ${stageH.toFixed(0)}`);
+      rail.setAttribute('preserveAspectRatio', 'none');
+      const d = `M ${railX.toFixed(1)} 0 L ${railX.toFixed(1)} ${stageH.toFixed(1)}`;
+      track?.setAttribute('d', d);
+      live?.setAttribute('d', d);
+      if (live) {
+        // Path is a straight vertical line → its length IS stageH. No getTotalLength().
+        live.setAttribute('stroke-dasharray', `${railLen} ${railLen + 1}`);
+        live.setAttribute('stroke-dashoffset', String(railLen));
+        lastLiveOffset = railLen;
+      }
     }
   };
 
-  /* ---- write one state (GPU-composited only: transform + stroke-dashoffset) ---- */
+  /* ---- render state (GPU-composited only: transform, opacity, dashoffset) ---- */
   const apply = () => {
     if (disposed) return;
     const p = progress;
 
-    // Signature drops slightly + shrinks a touch as the rail takes over (transform only)
     const lift = p * stageH * 0.06;
-    sigEl.style.setProperty('--rail-p', p.toFixed(4));
-    sigEl.style.transform = `translate3d(calc(-50% + var(--sig-drift-x, 0px)), calc(-50% + var(--sig-drift-y, 0px) - ${lift.toFixed(1)}px), 0) scale(${(1 - p * 0.06).toFixed(4)})`;
-    sigEl.style.opacity = String(Math.max(0, 1 - p * 0.35));
+    const tf = `translate3d(calc(-50% + var(--sig-drift-x, 0px)), calc(-50% + var(--sig-drift-y, 0px) + var(--sig-lift-y, 0px) - ${lift.toFixed(1)}px), 0) scale(${(1 - p * 0.06).toFixed(4)})`;
+    if (tf !== lastSigTransform) {
+      lastSigTransform = tf;
+      sigEl.style.transform = tf;
+    }
 
-    // Rail unspools from the tail downward → 1px hairline (stroke-dashoffset only)
-    const live = rail?.querySelector('.rail-live');
+    const sop = Math.max(0, 1 - p * 0.35);
+    if (Math.abs(sop - lastSigOpacity) > 0.002) {
+      lastSigOpacity = sop;
+      sigEl.style.opacity = String(sop);
+    }
+
     if (live) {
       const offset = railLen * (1 - p);
-      live.setAttribute('stroke-dashoffset', String(offset));
+      if (Math.abs(offset - lastLiveOffset) > 0.05) {
+        lastLiveOffset = offset;
+        live.setAttribute('stroke-dashoffset', String(offset));
+      }
+      const lop = 0.35 + p * 0.65;
+      if (Math.abs(lop - lastLiveOpacity) > 0.002) {
+        lastLiveOpacity = lop;
+        live.style.opacity = String(lop);
+      }
     }
-    if (rail) {
-      rail.style.opacity = String(Math.max(0, 0.25 + p * 0.75));
-    }
-    void sigHeight;
-    void sigWidth;
-    void heroTop;
-    void docMax;
-    void railY0;
-    void railY1;
     if (onProgress) onProgress(p);
   };
 
@@ -129,7 +148,6 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
   const tick = () => {
     raf = 0;
     if (disposed) return;
-    // Critically-damped lerp toward the scroll-derived target — reversible + idempotent.
     if (Math.abs(target - progress) > 0.0005) {
       progress += (target - progress) * 0.18;
     } else {
@@ -147,9 +165,10 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
     raf = requestAnimationFrame(tick);
   };
 
-  /* ---- scroll: ONE read (window.scrollY), no layout reads, passive ---- */
+  const readTarget = () => Math.min(1, Math.max(0, (window.scrollY - heroTop) / Math.max(1, stageH)));
+
   const onScroll = () => {
-    target = Math.min(1, Math.max(0, (window.scrollY - heroTop) / Math.max(1, stageH)));
+    target = readTarget();
     if (reducedMotion()) {
       progress = target;
       apply();
@@ -158,35 +177,43 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
     schedule();
   };
 
-  /* ---- reduced motion: static signature + rail, zero animation loop ---- */
   const rm = reducedMotion();
 
-  const buildRail = () => {
-    if (!rail) return;
-    const railX = stageW - 1; // right edge, 1px hairline
-    rail.setAttribute('viewBox', `0 0 ${Math.max(1, stageW)} ${Math.max(1, stageH)}`);
-    rail.setAttribute('preserveAspectRatio', 'none');
-    const live = rail.querySelector('.rail-live');
-    const track = rail.querySelector('.rail-track');
-    const d = `M ${railX.toFixed(1)} 0 L ${railX.toFixed(1)} ${stageH.toFixed(1)}`;
-    track?.setAttribute('d', d);
-    live?.setAttribute('d', d);
-    const len = live ? live.getTotalLength() : stageH;
-    if (live) {
-      live.setAttribute('stroke-dasharray', `${len} ${len + 1}`);
-      live.setAttribute('stroke-dashoffset', String(len));
-    }
-    railLen = len;
+  /* resize: debounce to a single rAF → one measure + apply, never in the listener */
+  let resizePending = false;
+  const resize = () => {
+    if (resizePending || disposed) return;
+    resizePending = true;
+    requestAnimationFrame(() => {
+      resizePending = false;
+      measure();
+      target = readTarget();
+      if (rm) { progress = target; } else { progress = target; }
+      apply();
+    });
   };
 
-  const resize = () => {
-    measure();
-    buildRail();
-    onScroll();
-    apply();
-  };
+  const cleanup = [];
 
   const init = async () => {
+    if (rm) {
+      // Static: build once, apply once, no scroll listener beyond a static sync.
+      const svg = await loadSignature();
+      if (disposed) return;
+      if (svg) { sigEl.textContent = ''; sigEl.appendChild(svg); sigEl.classList.add('sig-morph'); }
+      measure();
+      target = readTarget();
+      progress = target;
+      apply();
+      sigEl.classList.add('is-ready');
+      started = true;
+      window.addEventListener('scroll', onScroll, { passive: true });
+      cleanup.push(() => window.removeEventListener('scroll', onScroll));
+      window.addEventListener('resize', resize, { passive: true });
+      cleanup.push(() => window.removeEventListener('resize', resize));
+      return;
+    }
+
     const svg = await loadSignature();
     if (disposed) return;
     if (svg) {
@@ -195,30 +222,22 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
       sigEl.classList.add('sig-morph');
     }
     measure();
-    buildRail();
+    target = readTarget();
+    progress = target;
+    apply();
     sigEl.classList.add('is-ready');
     started = true;
 
-    if (rm) {
-      // Static: signature fully drawn at scroll 0; rail drawn to current scroll.
-      target = Math.min(1, Math.max(0, (window.scrollY - heroTop) / Math.max(1, stageH)));
-      progress = target;
-      apply();
-    } else {
-      target = Math.min(1, Math.max(0, (window.scrollY - heroTop) / Math.max(1, stageH)));
-      progress = target;
-      apply();
-    }
-
     window.addEventListener('scroll', onScroll, { passive: true });
-    const onResize = debounce(resize, 150);
-    window.addEventListener('resize', onResize, { passive: true });
-    cleanupResize = () => window.removeEventListener('resize', onResize);
+    cleanup.push(() => window.removeEventListener('scroll', onScroll));
+
+    window.addEventListener('resize', resize, { passive: true });
+    cleanup.push(() => window.removeEventListener('resize', resize));
 
     if ('ResizeObserver' in window) {
-      const ro = new ResizeObserver(debounce(resize, 120));
+      const ro = new ResizeObserver(resize);
       ro.observe(stage);
-      cleanupRo = () => ro.disconnect();
+      cleanup.push(() => ro.disconnect());
     }
 
     if ('IntersectionObserver' in window) {
@@ -229,7 +248,7 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
         });
       }, { threshold: 0.01 });
       io.observe(stage);
-      cleanupIo = () => io.disconnect();
+      cleanup.push(() => io.disconnect());
     }
 
     const onVis = () => {
@@ -237,19 +256,13 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
       if (tabVisible) schedule();
     };
     document.addEventListener('visibilitychange', onVis);
-    cleanupVis = () => document.removeEventListener('visibilitychange', onVis);
+    cleanup.push(() => document.removeEventListener('visibilitychange', onVis));
   };
-
-  let cleanupRo = null;
-  let cleanupIo = null;
-  let cleanupVis = null;
-  let cleanupResize = null;
 
   init();
 
   return {
     get ready() { return started; },
-    /** scroll progress 0 → 1 (used by hero-meta / tests) */
     setProgress(p) {
       target = Math.min(1, Math.max(0, p));
       if (rm) { progress = target; apply(); return; }
@@ -258,16 +271,8 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
     dispose() {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      cleanupRo?.(); cleanupIo?.(); cleanupVis?.(); cleanupResize?.();
+      cleanup.forEach((fn) => fn());
+      initialized = false;
     },
-  };
-}
-
-function debounce(fn, ms) {
-  let t = 0;
-  return (...args) => {
-    window.clearTimeout(t);
-    t = window.setTimeout(() => fn(...args), ms);
   };
 }

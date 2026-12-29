@@ -112,10 +112,16 @@
   --z-modal: 110;
   --z-intro: 130;
 
+  /* Signature → rail morph (hero) — lift the signature slightly above the portrait
+     at scroll 0 (negative = up). Applied via translateY in css/hero-stage.css. */
+  --sig-lift-y: -6vh;
+
   /* Signature → rail morph (hero) — the tail's stroke weight, rail hairline, progress */
   --rail-weight: 1px;
-  --rail-color: var(--line-strong);
+  /* Rail track must read clearly against pure #000 (visible at scroll 0) */
+  --rail-color: rgba(255, 255, 255, 0.55);
   --rail-color-live: var(--rope-color);
+  --rail-edge-offset: 10px; /* distance of the 1px rail from the right edge */
   --rail-fade-start: 0.35;   /* scroll progress where the tail starts unspooling */
   --sig-morph-ease: 0.25;    /* 0 = linear, 1 = slow-in / fast-out */
 
