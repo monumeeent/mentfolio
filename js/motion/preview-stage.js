@@ -23,7 +23,7 @@ const reducedMotion = () =>
  * }} opts
  */
 export function initPreviewStage({ ledger, img, cap, stack, frame, coverFor }) {
-  if (!img || !frame) return { setActive() {}, destroy() {} };
+  if (!img || !frame) return { setActive() { }, destroy() { } };
 
   let currentId = '';
   let swapTimer = 0;

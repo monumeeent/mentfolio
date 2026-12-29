@@ -48,11 +48,24 @@
   transition: height 0.35s var(--ease-spring);
 }
 
-.nav-shell.is-scrolled .nav-pill { height: 100%; }
+.nav-shell.is-scrolled .nav-pill {
+  height: 100%;
+}
 
-.nav-shell.is-scrolled .nav-tab { padding-block: 4px; font-size: 0.72rem; }
-.nav-shell.is-scrolled .nav-brand__mark { width: 22px; height: 22px; }
-.nav-shell.is-scrolled .icon-btn { width: 28px; height: 28px; }
+.nav-shell.is-scrolled .nav-tab {
+  padding-block: 4px;
+  font-size: 0.72rem;
+}
+
+.nav-shell.is-scrolled .nav-brand__mark {
+  width: 22px;
+  height: 22px;
+}
+
+.nav-shell.is-scrolled .icon-btn {
+  width: 28px;
+  height: 28px;
+}
 
 /* ==========================================================================
    2. BRAND (collapses to mark on scroll)
@@ -78,7 +91,10 @@
   transition: width 0.3s var(--ease-spring), height 0.3s var(--ease-spring);
 }
 
-.nav-brand__mark svg { width: 16px; height: 16px; }
+.nav-brand__mark svg {
+  width: 16px;
+  height: 16px;
+}
 
 .nav-brand__text {
   display: grid;
@@ -89,7 +105,11 @@
   transition: max-width 0.35s var(--ease-spring), opacity 0.25s ease;
 }
 
-.nav-brand__full { font-weight: 600; font-size: 0.8rem; letter-spacing: 0.04em; }
+.nav-brand__full {
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
 
 .nav-brand__sub {
   font-family: var(--font-mono);
@@ -99,7 +119,10 @@
   color: var(--text-faint);
 }
 
-.nav-shell.is-scrolled .nav-brand__text { max-width: 0; opacity: 0; }
+.nav-shell.is-scrolled .nav-brand__text {
+  max-width: 0;
+  opacity: 0;
+}
 
 /* ==========================================================================
    3. GLIDING TAB INDICATOR — a 1px underline, not a pill
@@ -125,7 +148,9 @@
   transition: transform 0.35s var(--ease-spring), width 0.35s var(--ease-spring), opacity 0.2s ease;
 }
 
-.nav-indicator.is-hidden { opacity: 0; }
+.nav-indicator.is-hidden {
+  opacity: 0;
+}
 
 .nav-tab {
   position: relative;
@@ -146,12 +171,18 @@
 
 .nav-tab:hover,
 .nav-tab[aria-current="true"],
-.nav-tab.is-active { color: var(--text); }
+.nav-tab.is-active {
+  color: var(--text);
+}
 
 /* ==========================================================================
    4. ACTION GROUP (search, cmd, theme squash, menu)
    ========================================================================== */
-.nav-actions { display: flex; align-items: center; gap: 4px; }
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 
 .icon-btn {
   position: relative;
@@ -166,29 +197,63 @@
   transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-squash);
 }
 
-.icon-btn:hover { background: transparent; color: var(--text); }
-.icon-btn:active { transform: scale(0.92); }
-.icon-btn svg { width: 15px; height: 15px; }
+.icon-btn:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
 
 /* Rule 4 — the right cluster on desktop is search + theme only */
-.icon-btn--cmd { display: none; }
+.icon-btn--cmd {
+  display: none;
+}
 
 /* Theme squash toggle */
-.toggle-squash { overflow: hidden; }
-.toggle-squash:active { transform: scaleX(1.22) scaleY(0.8); }
+.toggle-squash {
+  overflow: hidden;
+}
+
+.toggle-squash:active {
+  transform: scaleX(1.22) scaleY(0.8);
+}
 
 .toggle-squash__icon {
   position: absolute;
   transition: transform 0.35s var(--ease-squash), opacity 0.25s ease;
 }
 
-.toggle-squash__icon--sun { transform: translateY(0) rotate(0deg); opacity: 1; }
-.toggle-squash__icon--moon { transform: translateY(140%) rotate(-40deg); opacity: 0; }
-html[data-theme="light"] .toggle-squash__icon--sun { transform: translateY(-140%) rotate(40deg); opacity: 0; }
-html[data-theme="light"] .toggle-squash__icon--moon { transform: translateY(0) rotate(0deg); opacity: 1; }
+.toggle-squash__icon--sun {
+  transform: translateY(0) rotate(0deg);
+  opacity: 1;
+}
+
+.toggle-squash__icon--moon {
+  transform: translateY(140%) rotate(-40deg);
+  opacity: 0;
+}
+
+html[data-theme="light"] .toggle-squash__icon--sun {
+  transform: translateY(-140%) rotate(40deg);
+  opacity: 0;
+}
+
+html[data-theme="light"] .toggle-squash__icon--moon {
+  transform: translateY(0) rotate(0deg);
+  opacity: 1;
+}
 
 /* Mobile menu trigger (hamburger → X morph) */
-.menu-trigger { display: none; }
+.menu-trigger {
+  display: none;
+}
 
 .menu-trigger__line {
   position: absolute;
@@ -201,10 +266,21 @@ html[data-theme="light"] .toggle-squash__icon--moon { transform: translateY(0) r
   transition: transform 0.3s var(--ease-spring), opacity 0.2s ease;
 }
 
-.menu-trigger__line:nth-child(1) { transform: translate(-50%, -50%) translateY(-4px); }
-.menu-trigger__line:nth-child(2) { transform: translate(-50%, -50%) translateY(4px); }
-.menu-trigger[aria-expanded="true"] .menu-trigger__line:nth-child(1) { transform: translate(-50%, -50%) rotate(45deg); }
-.menu-trigger[aria-expanded="true"] .menu-trigger__line:nth-child(2) { transform: translate(-50%, -50%) rotate(-45deg); }
+.menu-trigger__line:nth-child(1) {
+  transform: translate(-50%, -50%) translateY(-4px);
+}
+
+.menu-trigger__line:nth-child(2) {
+  transform: translate(-50%, -50%) translateY(4px);
+}
+
+.menu-trigger[aria-expanded="true"] .menu-trigger__line:nth-child(1) {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.menu-trigger[aria-expanded="true"] .menu-trigger__line:nth-child(2) {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
 
 /* ==========================================================================
    5. SCRIM + DRAWER (mobile nav & project case-study share the shell)
@@ -219,9 +295,14 @@ html[data-theme="light"] .toggle-squash__icon--moon { transform: translateY(0) r
   transition: opacity 0.3s ease;
 }
 
-.scrim.is-open { opacity: 1; pointer-events: auto; }
+.scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
 
-html[data-theme="light"] .scrim { background: rgba(0, 0, 0, 0.42); }
+html[data-theme="light"] .scrim {
+  background: rgba(0, 0, 0, 0.42);
+}
 
 .drawer {
   position: fixed;
@@ -240,10 +321,14 @@ html[data-theme="light"] .scrim { background: rgba(0, 0, 0, 0.42); }
   transition: transform 0.45s var(--ease-spring);
 }
 
-.drawer.is-open { transform: translateX(0); }
+.drawer.is-open {
+  transform: translateX(0);
+}
 
 /* Case-study drawer sits over the hairline field with a crisp left edge */
-#projectDrawer { width: min(100vw, 560px); }
+#projectDrawer {
+  width: min(100vw, 560px);
+}
 
 .drawer--nav {
   display: grid;
@@ -260,7 +345,11 @@ html[data-theme="light"] .scrim { background: rgba(0, 0, 0, 0.42); }
   border-bottom: 1px solid var(--line-subtle);
 }
 
-.drawer__links { display: grid; gap: 0; align-content: start; }
+.drawer__links {
+  display: grid;
+  gap: 0;
+  align-content: start;
+}
 
 .drawer__link {
   display: flex;
@@ -283,7 +372,10 @@ html[data-theme="light"] .scrim { background: rgba(0, 0, 0, 0.42); }
 }
 
 .drawer__link:hover,
-.drawer__link:focus-visible { color: var(--text); padding-left: 10px; }
+.drawer__link:focus-visible {
+  color: var(--text);
+  padding-left: 10px;
+}
 
 .drawer__foot {
   display: grid;
@@ -308,7 +400,10 @@ html[data-theme="light"] .scrim { background: rgba(0, 0, 0, 0.42); }
   transition: opacity 0.22s ease;
 }
 
-.cmd-modal.is-open { opacity: 1; pointer-events: auto; }
+.cmd-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
 
 .cmd-panel {
   width: min(100%, 460px);
@@ -321,7 +416,9 @@ html[data-theme="light"] .scrim { background: rgba(0, 0, 0, 0.42); }
   transition: transform 0.28s var(--ease-spring);
 }
 
-.cmd-modal.is-open .cmd-panel { transform: translateY(0); }
+.cmd-modal.is-open .cmd-panel {
+  transform: translateY(0);
+}
 
 .cmd-panel__head {
   display: flex;
@@ -332,7 +429,10 @@ html[data-theme="light"] .scrim { background: rgba(0, 0, 0, 0.42); }
   margin-bottom: 8px;
 }
 
-.cmd-list { display: grid; gap: 0; }
+.cmd-list {
+  display: grid;
+  gap: 0;
+}
 
 .cmd-item {
   display: flex;
@@ -348,10 +448,15 @@ html[data-theme="light"] .scrim { background: rgba(0, 0, 0, 0.42); }
   transition: background 0.15s ease, color 0.15s ease, padding-left 0.2s var(--ease-spring);
 }
 
-.cmd-item:last-child { border-bottom: 0; }
+.cmd-item:last-child {
+  border-bottom: 0;
+}
 
 .cmd-item:hover,
-.cmd-item:focus-visible { background: var(--surface-glass-hover); padding-left: 16px; }
+.cmd-item:focus-visible {
+  background: var(--surface-glass-hover);
+  padding-left: 16px;
+}
 
 .cmd-item span:last-child {
   font-family: var(--font-mono);
@@ -392,10 +497,23 @@ html[data-theme="light"] .scrim { background: rgba(0, 0, 0, 0.42); }
   transition: opacity 0.2s ease 0.08s;
 }
 
-.nav-search.is-open .nav-search__input { opacity: 1; }
+.nav-search.is-open .nav-search__input {
+  opacity: 1;
+}
 
-.nav-search__btn { flex-shrink: 0; }
-.nav-search__btn svg { width: 16px; height: 16px; }
+.nav-search__btn {
+  flex-shrink: 0;
+}
 
-.nav-shell.is-scrolled .nav-search { width: 28px; }
-.nav-shell.is-scrolled .nav-search.is-open { width: min(46vw, 190px); }
+.nav-search__btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.nav-shell.is-scrolled .nav-search {
+  width: 28px;
+}
+
+.nav-shell.is-scrolled .nav-search.is-open {
+  width: min(46vw, 190px);
+}

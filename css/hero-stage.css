@@ -12,11 +12,9 @@
   top: 50%;
   z-index: 2;
   width: clamp(560px, 62vw, 1080px);
-  transform: translate3d(
-    calc(-50% + var(--sig-drift-x, 0px)),
-    calc(-50% + var(--sig-drift-y, 0px)),
-    0
-  );
+  transform: translate3d(calc(-50% + var(--sig-drift-x, 0px)),
+      calc(-50% + var(--sig-drift-y, 0px)),
+      0);
   pointer-events: none;
   color: var(--rope-color);
   opacity: 1;
@@ -24,8 +22,16 @@
   will-change: transform;
 }
 
-.hero__signature svg { display: block; width: 100%; height: auto; overflow: visible; }
-.hero__signature .sig-write-path { fill: currentColor; }
+.hero__signature svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.hero__signature .sig-write-path {
+  fill: currentColor;
+}
 
 /* ==========================================================================
    2. VECTOR HAND-OFF NODE + SCROLL ROPE (the single spatial thread)
@@ -41,7 +47,10 @@
   isolation: isolate;
 }
 
-.rope-live.is-band { opacity: 0.28; transition: opacity 0.35s var(--ease-out); }
+.rope-live.is-band {
+  opacity: 0.28;
+  transition: opacity 0.35s var(--ease-out);
+}
 
 .rope-track {
   fill: none;
@@ -58,7 +67,10 @@
   stroke-linejoin: round;
 }
 
-.rope-node { fill: var(--rope-node); transition: opacity 0.3s ease; }
+.rope-node {
+  fill: var(--rope-node);
+  transition: opacity 0.3s ease;
+}
 
 .rope-milestone {
   fill: var(--bg);
@@ -69,7 +81,11 @@
   transition: fill 0.35s var(--ease-squash), stroke 0.35s ease, transform 0.4s var(--ease-squash);
 }
 
-.rope-milestone.is-active { fill: var(--line-bright); stroke: var(--line-bright); transform: scale(1.5); }
+.rope-milestone.is-active {
+  fill: var(--line-bright);
+  stroke: var(--line-bright);
+  transform: scale(1.5);
+}
 
 /* ==========================================================================
    3. HERO — FULL-VIEWPORT MONOCHROME VOID
@@ -104,7 +120,9 @@
   transition: opacity 0.9s ease;
 }
 
-.hero__bust.is-ready { opacity: 1; }
+.hero__bust.is-ready {
+  opacity: 1;
+}
 
 /* ---- portrait cutout: bottom-anchored monochrome bust ---- */
 .portrait {
@@ -137,7 +155,9 @@
   -webkit-user-drag: none;
 }
 
-.portrait__img.is-loading { opacity: 0; }
+.portrait__img.is-loading {
+  opacity: 0;
+}
 
 .portrait.is-skeleton::after {
   content: "";
@@ -149,8 +169,15 @@
 }
 
 @keyframes skeleton-pulse {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 0.85; }
+
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 0.85;
+  }
 }
 
 /* ---- EDGE MICRO-METADATA ─────────────────────────────────────────────
@@ -165,14 +192,23 @@
   pointer-events: none;
 }
 
-.hero__corner--tl { top: clamp(16px, 2.4vw, 32px); left: var(--gutter); }
+.hero__corner--tl {
+  top: clamp(16px, 2.4vw, 32px);
+  left: var(--gutter);
+}
+
 .hero__corner--tr {
   top: clamp(16px, 2.4vw, 32px);
   right: var(--gutter);
   text-align: right;
   justify-items: end;
 }
-.hero__corner--br { bottom: clamp(16px, 2.4vw, 32px); right: var(--gutter); justify-items: end; }
+
+.hero__corner--br {
+  bottom: clamp(16px, 2.4vw, 32px);
+  right: var(--gutter);
+  justify-items: end;
+}
 
 .hero__corner-name {
   font-family: var(--font-serif);
@@ -181,9 +217,19 @@
   letter-spacing: -0.01em;
 }
 
-.hero__corner-sub { color: var(--text-faint); }
-.hero__meta-line { color: var(--text-faint); white-space: nowrap; }
-.hero__clock { font-variant-numeric: tabular-nums; tab-size: 2; }
+.hero__corner-sub {
+  color: var(--text-faint);
+}
+
+.hero__meta-line {
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.hero__clock {
+  font-variant-numeric: tabular-nums;
+  tab-size: 2;
+}
 
 /* 1px scroll-progress rail (bottom-right, under the scroll index) */
 .hero__progress-track {
@@ -227,11 +273,23 @@
 }
 
 .hero .hero__cta:hover,
-.hero .hero__cta:focus-visible { gap: 18px; border-bottom-color: var(--line-bright); }
+.hero .hero__cta:focus-visible {
+  gap: 18px;
+  border-bottom-color: var(--line-bright);
+}
 
-.hero__cta-label { display: inline-block; }
-.hero__cta-arrow { display: inline-block; transition: transform 0.3s var(--ease-spring); }
-.hero .hero__cta:hover .hero__cta-arrow { transform: translateX(4px); }
+.hero__cta-label {
+  display: inline-block;
+}
+
+.hero__cta-arrow {
+  display: inline-block;
+  transition: transform 0.3s var(--ease-spring);
+}
+
+.hero .hero__cta:hover .hero__cta-arrow {
+  transform: translateX(4px);
+}
 
 /* Past 15% of the hero: the anchor folds into a small ↓ coordinate cue */
 body.is-past-hero-cta .hero .hero__cta {
@@ -245,7 +303,9 @@ body.is-past-hero-cta .hero .hero__cta {
   gap: 0;
 }
 
-body.is-past-hero-cta .hero .hero__cta-label { display: none; }
+body.is-past-hero-cta .hero .hero__cta-label {
+  display: none;
+}
 
 body.is-past-hero-cta .hero .hero__cta-arrow {
   font-family: var(--font-sans);
@@ -253,16 +313,32 @@ body.is-past-hero-cta .hero .hero__cta-arrow {
   line-height: 1;
 }
 
-body.is-past-hero-cta .hero .hero__cta-arrow::before { content: "↓"; }
-body.is-past-hero-cta .hero .hero__cta-arrow { font-size: 0; }
-body.is-past-hero-cta .hero .hero__cta-arrow::before { font-size: 1rem; }
+body.is-past-hero-cta .hero .hero__cta-arrow::before {
+  content: "↓";
+}
 
-body.is-past-hero-cta .hero .hero__cta:hover { border-color: var(--line-strong); color: var(--text); }
+body.is-past-hero-cta .hero .hero__cta-arrow {
+  font-size: 0;
+}
+
+body.is-past-hero-cta .hero .hero__cta-arrow::before {
+  font-size: 1rem;
+}
+
+body.is-past-hero-cta .hero .hero__cta:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
 
 /* Low-power mode: drop the rim outline, keep the stage pure black */
-.low-power .portrait__img { filter: var(--portrait-filter); }
+.low-power .portrait__img {
+  filter: var(--portrait-filter);
+}
+
 .low-power .film-grain,
-.low-power #particleCanvas { display: none; }
+.low-power #particleCanvas {
+  display: none;
+}
 
 /* ==========================================================================
    4. HERO "MENT" ANCHOR-TYPE WORDMARK (Bezier-anchor canvas underlay)
@@ -273,10 +349,15 @@ body.is-past-hero-cta .hero .hero__cta:hover { border-color: var(--line-strong);
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  display: none;   /* terminal: the anchor underlay would compete with the field */
+  display: none;
+  /* terminal: the anchor underlay would compete with the field */
 }
 
-.hero__anchor { display: none; }
+.hero__anchor {
+  display: none;
+}
 
 html.low-power .hero__anchor,
-[data-anchor="off"] .hero__anchor { display: none; }
+[data-anchor="off"] .hero__anchor {
+  display: none;
+}

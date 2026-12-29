@@ -52,12 +52,22 @@ body.is-locked {
   background: var(--line-subtle);
 }
 
-.field-grid__line--a { left: var(--gutter); }
-.field-grid__line--b { right: var(--gutter); }
-.field-grid__line--c { display: none; }
+.field-grid__line--a {
+  left: var(--gutter);
+}
+
+.field-grid__line--b {
+  right: var(--gutter);
+}
+
+.field-grid__line--c {
+  display: none;
+}
 
 @media (min-width: 1025px) {
-  .field-grid { display: block; }
+  .field-grid {
+    display: block;
+  }
 }
 
 /* Legacy ambient layers — neutralised in the terminal (no wash / grain / particles) */
@@ -78,15 +88,21 @@ body.is-locked {
   font-size: var(--text-display);
 }
 
-.display em { font-style: italic; color: var(--accent); }
+.display em {
+  font-style: italic;
+  color: var(--accent);
+}
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-family: var(--font-serif);
   font-weight: 400;
   letter-spacing: -0.02em;
 }
 
-h1.display, .h2 {
+h1.display,
+.h2 {
   font-family: var(--font-serif);
   font-weight: 400;
   letter-spacing: -0.02em;
@@ -94,7 +110,10 @@ h1.display, .h2 {
   font-size: var(--text-h2);
 }
 
-.h2 em { font-style: italic; color: var(--accent); }
+.h2 em {
+  font-style: italic;
+  color: var(--accent);
+}
 
 .h3 {
   font-family: var(--font-serif);
@@ -118,10 +137,19 @@ h1.display, .h2 {
   color: var(--text-faint);
 }
 
-.kicker--accent { color: var(--accent); }
-.kicker--sage { color: var(--accent-2); }
+.kicker--accent {
+  color: var(--accent);
+}
 
-strong, b { color: var(--text); font-weight: 600; }
+.kicker--sage {
+  color: var(--accent-2);
+}
+
+strong,
+b {
+  color: var(--text);
+  font-weight: 600;
+}
 
 /* ==========================================================================
    4. ACCESSIBILITY UTILITIES
@@ -155,7 +183,9 @@ strong, b { color: var(--text); font-weight: 600; }
   transition: transform 0.2s var(--ease-spring);
 }
 
-.skip-link:focus-visible { transform: translateY(0); }
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
 
 /* ==========================================================================
    5. SCROLL REVEAL BASELINE
@@ -166,7 +196,10 @@ strong, b { color: var(--text); font-weight: 600; }
   transition: opacity 0.6s var(--ease-spring), transform 0.6s var(--ease-spring);
 }
 
-.reveal.in { opacity: 1; transform: translateY(0); }
+.reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
 
 /* ==========================================================================
    6. FOCUS RING — crisp hairline focus on every interactive trigger
@@ -179,4 +212,6 @@ strong, b { color: var(--text); font-weight: 600; }
 /* ==========================================================================
    7. NO-JS / BOOT FALLBACKS
    ========================================================================== */
-.js-pending [data-skeleton="true"]>* { visibility: hidden; }
+.js-pending [data-skeleton="true"]>* {
+  visibility: hidden;
+}

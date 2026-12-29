@@ -5,11 +5,11 @@
 
 const SECTIONS = ['home', 'stats', 'work', 'about', 'contact'];
 
-export function initHeroMeta({ showToast = () => {} } = {}) {
+export function initHeroMeta({ showToast = () => { } } = {}) {
   const clockEl = document.getElementById('heroClock');
   const indexEl = document.getElementById('heroScrollIndex');
   const fillEl = document.getElementById('heroProgressFill');
-  if (!clockEl && !indexEl) return { destroy() {} };
+  if (!clockEl && !indexEl) return { destroy() { } };
 
   /* ---- live local time (HH:MM:SS LOCAL) ---- */
   let clockTimer = 0;
