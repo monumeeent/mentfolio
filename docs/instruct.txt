@@ -78,6 +78,24 @@ GitHub Pages (Git Bash):
     localStorage is blocked (private mode) — session-only by design.
 - Drawer opens then closes immediately:
     Check that a project card's `data-project-id` matches an id in PROJECTS.
+- Mobile (360–414px) horizontal scroll / clipped footer labels:
+    `html`/`body` use `overflow-x: clip` (never `hidden`) so the hero rail stays
+    unclipped; the footer's exit strip and the filter/chips rows are
+    single-row `overflow-x: auto` scrollers (`scrollbar-width: none`).
+    If a rule re-adds a fixed-width child, keep `min-width: 0` on the footer's
+    grid children (`.signal-exit__command/-base/-head/-strip/-telemetry`).
+- Hero top micro-bar missing / mispositioned:
+    It needs BOTH classes: `hero__corner hero__bar hero__corner--tl` —
+    `.hero__corner` supplies absolute positioning; `.hero__bar` supplies flex.
+
+10. RECENT MOBILE FIXES (V1.1.9)
+--------------------------------
+See `ment.md` at the repo root for the full change log. In short:
+- Footer: single-row scrollable exit strip, stacked `05 / Signal Exit` head,
+  ellipsis telemetry, slab word clamped to viewport, pill never collides.
+- Hero: bar now positioned via `.hero__corner`; signature capped to the stage
+  width (no 108vw overflow); rail edge token 8px mobile / 12px desktop.
+- Header: brand/actions keep min-width 0 — no right-edge clipping at 360px.
 
 9. QUICK KEYBOARD REFERENCE
 ---------------------------

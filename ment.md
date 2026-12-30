@@ -1,0 +1,91 @@
+# ment.md — MENT Portfolio change log
+
+> Mobile-first regression fixes (V1.1.9). Keep this file updated whenever
+> layout, tokens, or interactive behaviour changes.
+
+---
+
+## V1.1.9 — Mobile regressions: footer, header, hero, horizontal overflow
+
+**Reported at 360–414px:** clipped footer labels ("EXIT", "Montasir Karim"),
+wrapped "02 GITHUB / 03 INSTAGRAM / 04 X / 05 @MONUMEEENT" strip, the
+"() h" exit pill colliding bottom-right, hero top bar mispositioned, right-edge
+clipping around "MENT / MONTASIR" and the action icons, and horizontal overflow.
+
+### Root causes
+
+| # | Cause | Where |
+|---|-------|-------|
+| 1 | `signal-exit__inner` is a grid whose auto track was sized by the min-content of non-wrapping children → every footer row became **382px wide inside a 332px container** (46px overflow). | `.signal-exit__inner` / children |
+| 2 | `signal-exit__head` was a non-wrapping `space-between` flex → "EST. 2026 · @MONUMEEENT" clipped at the right edge. | `.signal-exit__head` |
+| 3 | `.signal-exit__strip` wrapped its 5 destinations onto two rows on phones. | `.signal-exit__strip` |
+| 4 | `.signal-exit__slab-word` at `44vw` (≈441px at 360px) clipped the monumental MENT laterally. | `.signal-exit__slab-word` |
+| 5 | Hero top bar markup was `.hero__bar.hero__corner--tl` — **missing the `.hero__corner` base class**, so it had no `position:absolute`, `z-index`, `pointer-events` → bar rendered static at x=0, y=72. | `index.html` `.hero__bar` |
+| 6 | `.hero__signature` at `min(108vw, 640px)` = 389px at 360px → overflowed 14px per side. | `responsive.css` ≤560 rule |
+| 7 | `.hero__corner--tl { max-width: 58vw }` at ≤420 applied to the bar node and squeezed the identity row. | `responsive.css` ≤420 rule |
+
+### Fixes (exact files / selectors)
+
+**`index.html`**
+- `<!---->` Hero top micro-bar: `class="hero__bar hero__corner--tl"`
+  → `class="hero__corner hero__bar hero__corner--tl"`
+  (restores absolute positioning / z-index / pointer-events on the bar).
+
+**`css/components.css`**
+- `.signal-exit__inner` → `min-width: 0;`
+- New: `.signal-exit__command, .signal-exit__base, .signal-exit__head, .signal-exit__strip, .signal-exit__telemetry { min-width: 0; }`
+  (lets grid/flex children shrink instead of setting the column min-content).
+- `.signal-exit__head` → `flex-wrap: wrap; gap: 4px 16px; min-width: 0;`
+- New: `.signal-exit__head > span { min-width: 0; overflow-wrap: anywhere; }`
+- `.signal-exit__slab-word` → `max-width: 100%; overflow: hidden;` (never exceeds viewport).
+- `@media (max-width: 768px)` → `.signal-exit__slab-word { font-size: 32vw }` (was 44vw).
+- `@media (max-width: 560px)`:
+  - `.signal-exit__head` → column, left-aligned (no right clip).
+  - `.signal-exit__strip` → `flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; max-width: 100%;` + `::-webkit-scrollbar { display: none }`.
+  - `.signal-exit__item` → `flex: 0 0 auto; min-height: 44px; align-items: center; white-space: nowrap; padding: 12px 10px; font-size: .66rem; gap: 7px;`
+  - `.signal-exit__item-label { white-space: nowrap; }`
+  - `.signal-exit__telemetry-line { flex: 1 1 auto; min-width: 0; }` (ellipsis already set).
+  - `.signal-exit__pill { max-width: 100%; }` + `.signal-exit__pill-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }`
+- New `@media (max-width: 420px)`:
+  - `.signal-exit__strip { gap: 2px; }`
+  - `.signal-exit__item { padding: 12px 8px; font-size: .62rem; gap: 6px; }`
+  - `.signal-exit__slab-word { font-size: 29vw; }`
+
+**`css/hero-stage.css`**
+- `.hero__bar` → added `max-width: none;` (bar is full-width between gutters).
+
+**`css/responsive.css`**
+- `@media (max-width: 768px)` `.hero__bar` → `width: auto; flex-wrap: nowrap; pointer-events: none;` + `.hero__bar .hero__corner-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }` + `.hero__bar-meta` → `.hero__bar .hero__bar-meta` with `flex-shrink: 0; margin-left: auto;`.
+- `@media (max-width: 560px)` `.hero__signature` → `width: min(100%, 640px);` (was `min(108vw, 640px)`).
+- `@media (max-width: 420px)`: added `.hero__bar.hero__corner--tl { max-width: none; }` so the 58vw cap on `.hero__corner--tl` never squeezes the bar.
+
+### Verified
+
+Headless Edge at **360×780 / 390×844 / 414×896 / 1440×900**:
+
+| Width | `documentElement.scrollWidth - innerWidth` | Hero bar | Footer container / strip |
+|-------|-------------------------------------------|----------|--------------------------|
+| 360 | 0 | x 16 → 344 (full bar), MENT right-aligned | 332 / 332; strip `sw 482, cw 332` scroll row |
+| 390 | 0 | full bar, MENT right-aligned | 332 / 332 |
+| 414 | 0 | full bar, MENT right-aligned | 362 / 362 |
+| 1440 | 0 | x 52 → desktop layout intact, meta hidden | desktop intact |
+
+- Signature: 360px at 360px viewport (fits, no edge clip).
+- Footer: head stacked (`05 / SIGNAL EXIT` + `EST. 2026 · @MONUMEEENT`), exit strip one swipeable 44px row, telemetry ellipsis, slab fits, pill (269px) below copyright — no collision.
+- OLED `#000000` background and system cursor preserved (no `cursor` overrides added).
+
+### Guardrails
+
+- `html`/`body` keep `overflow-x: clip` (not `hidden`) so the rail stays unclipped.
+- Do not give footer grid children a fixed min width without `min-width: 0`.
+- `hero__bar` must always carry `hero__corner` alongside `hero__corner--tl`.
+
+---
+
+## Earlier — V1.1.8 (reference)
+
+- Tokens: `--hero-h-mobile/desktop`, `--hero-sig-lift-mobile/desktop`,
+  `--rail-x-mobile/desktop`, `--prism-box-mobile/desktop`.
+- Mobile 3-zone hero, single-row filter strip ≤430px, split-plane telemetry
+  (`js/data/projects.js` `telemetry` + `projectTelemetry()`), footer radial glow
+  removed, prism grid responsive box size, navbar visibilitychange.

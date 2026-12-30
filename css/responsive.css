@@ -148,6 +148,7 @@
 
   .hero__signature {
     --sig-lift-y: var(--hero-sig-lift-mobile);
+    /* Never wider than the stage — 96vw caps the ink so it can't clip at edges */
     width: min(96vw, 720px);
   }
 
@@ -161,13 +162,24 @@
     left: var(--gutter);
     right: var(--gutter);
     max-width: none;
+    width: auto;
     justify-content: space-between;
     align-items: flex-start;
+    flex-wrap: nowrap;
+    pointer-events: none;
   }
 
-  .hero__bar-meta {
+  .hero__bar .hero__corner-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hero__bar .hero__bar-meta {
     display: block;
     margin-left: auto;
+    flex-shrink: 0;
     font-size: 0.62rem;
     letter-spacing: 0.22em;
     color: var(--text);
@@ -254,7 +266,8 @@
   }
 
   .hero__signature {
-    width: min(108vw, 640px);
+    /* Use the stage width (not 108vw) so the ink never overflows at 360-414px */
+    width: min(100%, 640px);
   }
 
   .hero__corner--tr {
@@ -386,7 +399,13 @@
    ========================================================================== */
 @media (max-width: 420px) {
   .hero__corner--tl {
+    /* The bar owns its own width (left/right gutter); the 58vw cap only
+       applies to the standalone corner, never to the full-width bar. */
     max-width: 58vw;
+  }
+
+  .hero__bar.hero__corner--tl {
+    max-width: none;
   }
 
   .hero__corner-sub {
