@@ -61,6 +61,7 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
 
   const rail = railEl || document.getElementById('heroRail');
   const track = rail?.querySelector('.rail-track') || null;
+  const halo = rail?.querySelector('.rail-halo') || null;
   const live = rail?.querySelector('.rail-live') || null;
 
   let disposed = false;
@@ -77,6 +78,7 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
   let heroTop = 0;
   let railLen = 1;
   let railX = 1;
+  let railD = '';
   // Last written values — dirty-check so we only touch the DOM when it changes.
   let lastSigTransform = '';
   let lastSigOpacity = -1;
@@ -99,9 +101,10 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
     if (rail) {
       rail.setAttribute('viewBox', `0 0 ${stageW.toFixed(0)} ${stageH.toFixed(0)}`);
       rail.setAttribute('preserveAspectRatio', 'none');
-      const d = `M ${railX.toFixed(1)} 0 L ${railX.toFixed(1)} ${stageH.toFixed(1)}`;
-      track?.setAttribute('d', d);
-      live?.setAttribute('d', d);
+      railD = `M ${railX.toFixed(1)} 0 L ${railX.toFixed(1)} ${stageH.toFixed(1)}`;
+      track?.setAttribute('d', railD);
+      halo?.setAttribute('d', railD);
+      live?.setAttribute('d', railD);
       if (live) {
         // Path is a straight vertical line → its length IS stageH. No getTotalLength().
         live.setAttribute('stroke-dasharray', `${railLen} ${railLen + 1}`);
@@ -115,6 +118,14 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
   const apply = () => {
     if (disposed) return;
     const p = progress;
+
+    // Static geometry is written once in measure(); only touch the rail when it
+    // actually changed (defensive: if a resize landed before measure ran).
+    if (rail && railD && (track?.getAttribute('d') || '') !== railD) {
+      track?.setAttribute('d', railD);
+      halo?.setAttribute('d', railD);
+      live?.setAttribute('d', railD);
+    }
 
     const lift = p * stageH * 0.06;
     const tf = `translate3d(calc(-50% + var(--sig-drift-x, 0px)), calc(-50% + var(--sig-drift-y, 0px) + var(--sig-lift-y, 0px) - ${lift.toFixed(1)}px), 0) scale(${(1 - p * 0.06).toFixed(4)})`;
@@ -153,7 +164,7 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
     } else {
       progress = target;
     }
-    apply();
+    if (visible) apply();
     if (visible && tabVisible && Math.abs(target - progress) > 0.0005) {
       raf = requestAnimationFrame(tick);
     }
@@ -167,17 +178,17 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
 
   const readTarget = () => Math.min(1, Math.max(0, (window.scrollY - heroTop) / Math.max(1, stageH)));
 
+  let rm = reducedMotion();
+
   const onScroll = () => {
     target = readTarget();
-    if (reducedMotion()) {
+    if (rm) {
       progress = target;
-      apply();
+      if (visible) apply();
       return;
     }
     schedule();
   };
-
-  const rm = reducedMotion();
 
   /* resize: debounce to a single rAF → one measure + apply, never in the listener */
   let resizePending = false;
@@ -188,7 +199,7 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
       resizePending = false;
       measure();
       target = readTarget();
-      if (rm) { progress = target; } else { progress = target; }
+      progress = target;
       apply();
     });
   };
@@ -257,6 +268,17 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
     };
     document.addEventListener('visibilitychange', onVis);
     cleanup.push(() => document.removeEventListener('visibilitychange', onVis));
+
+    /* Media query: flips rm (and the rAF path) without re-reading matchMedia on
+       every scroll event. */
+    if ('matchMedia' in window) {
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const onMq = (ev) => { rm = ev.matches; if (rm) { progress = target; if (visible) apply(); } };
+      if ('addEventListener' in mq) {
+        mq.addEventListener('change', onMq);
+        cleanup.push(() => mq.removeEventListener('change', onMq));
+      }
+    }
   };
 
   init();

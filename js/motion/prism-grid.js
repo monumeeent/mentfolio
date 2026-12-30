@@ -93,11 +93,19 @@ export function initPrismGrid({ canvas = null, host = null, options = {} } = {})
   let inView = true;
   let tabVisible = !document.hidden;
 
-  // Cached host rect — refreshed ONLY on init/resize/scroll, NEVER inside pointermove.
+  // Cached host rect — refreshed ONLY on init/resize, NEVER inside pointermove or
+  // scroll. `layoutTop` is the document-space top; scroll just derives the viewport
+  // top with arithmetic (window.scrollY, no layout read → no forced reflow).
   let rect = { left: 0, top: 0, width: 0, height: 0 };
+  let layoutTop = 0;
   const readRect = () => {
     const r = target.getBoundingClientRect();
     rect = { left: r.left, top: r.top, width: r.width, height: r.height };
+    layoutTop = r.top + window.scrollY;
+  };
+  const syncScroll = () => {
+    if (disposed) return;
+    rect.top = layoutTop - window.scrollY;
   };
 
   // Offscreen static grid layer (the faint border lines + background).
@@ -150,6 +158,7 @@ export function initPrismGrid({ canvas = null, host = null, options = {} } = {})
     const w = Math.max(0, Math.round(r.width || target.clientWidth || 0));
     const h = Math.max(0, Math.round(r.height || target.clientHeight || 0));
     rect = { left: r.left, top: r.top, width: w, height: h };
+    layoutTop = r.top + window.scrollY;
 
     if (!w || !h) {
       width = 0;
@@ -288,10 +297,10 @@ export function initPrismGrid({ canvas = null, host = null, options = {} } = {})
     });
   };
 
-  // Scroll only moves the cached stage rect (no grid rebuild, no reflow in rAF).
+  // Scroll only moves the cached stage rect (arithmetic; no layout read, no
+  // reflow, no grid rebuild in the scroll listener or rAF).
   const onScroll = () => {
-    if (disposed) return;
-    readRect();
+    syncScroll();
   };
 
   const onVisibility = () => {

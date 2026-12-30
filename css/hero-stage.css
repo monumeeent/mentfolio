@@ -58,23 +58,36 @@
 }
 
 /* The initial track is ALWAYS visible (≥0.42 white on #000) — it is the rail's
-   "coordinate" baseline before the live stroke unspools over it. */
+   "coordinate" baseline before the live stroke unspools over it. A wider,
+   sub-1px halo underline (same stroke token, capped opacity, zero blur) keeps
+   the hairline readable at 1x without turning it into a drawn-on thread. */
 .hero__rail .rail-track {
   fill: none;
   stroke: var(--rail-color);
   stroke-width: var(--rail-weight);
+  stroke-linecap: butt;
   vector-effect: non-scaling-stroke;
   opacity: 1;
   stroke-dasharray: none;
   transition: opacity 0.3s ease;
 }
 
+.hero__rail .rail-halo {
+  fill: none;
+  stroke: var(--rail-color);
+  stroke-width: 7;
+  stroke-linecap: butt;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
 .hero__rail .rail-live {
   fill: none;
   stroke: var(--rail-color-live);
   stroke-width: var(--rail-weight);
-  vector-effect: non-scaling-stroke;
   stroke-linecap: butt;
+  vector-effect: non-scaling-stroke;
   /* JS drives stroke-dashoffset only; the live stroke is the unspooled part. */
   opacity: 0.35;
 }
@@ -82,6 +95,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hero__signature { transition: none; }
   .hero__rail .rail-track,
+  .hero__rail .rail-halo,
   .hero__rail .rail-live { transition: none; }
 }
 
