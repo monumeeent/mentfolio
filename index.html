@@ -171,6 +171,13 @@
           <!-- Prism Grid background — vanilla canvas, z-index 0, behind portrait + signature -->
           <canvas id="heroPrismGrid" class="hero__prism-grid" aria-hidden="true"></canvas>
 
+          <!-- ZONE 1 — top micro-bar: MENT + Montasir Karim + compact controls -->
+          <div class="hero__bar hero__corner--tl">
+            <span class="hero__corner-name">Montasir Karim</span>
+            <span class="hero__corner-sub kicker">@monumeeent · Indie App Maker</span>
+            <span class="hero__bar-meta kicker" aria-hidden="true">MENT</span>
+          </div>
+
           <!-- Signature → hairline-rail morph: the real assets/svg/signature.svg sits
                centred over the portrait; on scroll its tail unspools into the 1px
                vertical coordinate rail on the right edge (#heroRail). -->
@@ -182,17 +189,11 @@
             <path class="rail-live" d="M 1430 0 L 1430 1000" />
           </svg>
 
-          <!-- Portrait cutout — monochrome bust, rises into the signature -->
+          <!-- ZONE 2 — centre stage: portrait cutout behind the lifted signature -->
           <div class="portrait" id="portrait">
             <img id="portraitImg" class="portrait__img is-loading" src="assets/images/MEBG.webp"
               alt="Monochrome portrait of Montasir Karim, cutout on transparent background" width="795" height="900"
               fetchpriority="high" decoding="async" />
-          </div>
-
-          <!-- Edge micro-metadata: top-left identity -->
-          <div class="hero__corner hero__corner--tl">
-            <span class="hero__corner-name">Montasir Karim</span>
-            <span class="hero__corner-sub kicker">@monumeeent · Indie App Maker</span>
           </div>
 
           <!-- Edge micro-metadata: top-right coordinates + live local time -->
@@ -201,18 +202,18 @@
             <span class="kicker hero__meta-line hero__clock" id="heroClock">--:--:-- LOCAL</span>
           </div>
 
-          <!-- Edge micro-metadata: scroll index (bottom-right) -->
-          <div class="hero__corner hero__corner--br" aria-hidden="true">
-            <span class="kicker hero__meta-line" id="heroScrollIndex">00 / 04</span>
-            <span class="kicker hero__meta-line hero__progress-track"><span class="hero__progress-fill"
-                id="heroProgressFill"></span></span>
+          <!-- ZONE 3 — bottom utility dock: EXPLORE WORK → + scroll index + progress -->
+          <div class="hero__dock">
+            <a class="hero__cta mag-btn" href="#work" data-cta="explore">
+              <span class="hero__cta-label">Explore Work</span>
+              <span class="hero__cta-arrow" aria-hidden="true">→</span>
+            </a>
+            <div class="hero__corner hero__corner--br" aria-hidden="true">
+              <span class="kicker hero__meta-line" id="heroScrollIndex">00 / 04</span>
+              <span class="kicker hero__meta-line hero__progress-track"><span class="hero__progress-fill"
+                  id="heroProgressFill"></span></span>
+            </div>
           </div>
-
-          <!-- Primary CTA bottom-left -->
-          <a class="hero__cta mag-btn" href="#work" data-cta="explore">
-            <span class="hero__cta-label">Explore Work</span>
-            <span class="hero__cta-arrow" aria-hidden="true">→</span>
-          </a>
         </div>
       </section>
 

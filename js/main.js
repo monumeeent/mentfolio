@@ -2,7 +2,7 @@
    code type: entry module · exports: boot (implicit side effect on DOMContentLoaded)
    purpose: page bootstrapper — theme, low-power flag, project grids, drawer, filters, wiring · last edit 2026-12-27 */
 
-import { PROJECTS, PROFILE, CATEGORIES, INDEX_SLIPS, filterProjects, getProject } from './data/projects.js';
+import { PROJECTS, PROFILE, CATEGORIES, INDEX_SLIPS, filterProjects, getProject, projectTelemetry } from './data/projects.js';
 /* CATEGORIES is exported for consumers that build filter bars dynamically. */
 import { initSignatureRope } from './motion/signature-rope.js';
 import { initAmbientCanvas, detectLowPower } from './motion/ambient-canvas.js';
@@ -590,6 +590,59 @@ function initAxiomLenses() {
 }
 
 /* ==========================================================================
+   5d. SPLIT-PLANE TELEMETRY — hover / focus / select a build → hero + rail react
+   Card / row → project.telemetry (js/data/projects.js) → CSS custom properties
+   on the hero stage via the signature-rail controller. No layout reads here.
+   ========================================================================== */
+function initHeroTelemetry(rail) {
+  if (!rail?.setTarget) return;
+  const SELECTOR = '.index-row[data-project-id], .project-card[data-project-id], .slip[data-slip-target]';
+
+  const targetFor = (el) => {
+    const card = el?.closest?.(SELECTOR);
+    if (!card) return null;
+    const id = card.dataset.projectId || card.dataset.slipTarget;
+    return projectTelemetry(id);
+  };
+
+  const onEnter = (e) => {
+    const t = targetFor(e.target);
+    if (t) rail.setTarget(t);
+  };
+
+  const onLeave = (e) => {
+    const t = targetFor(e.target);
+    if (t) rail.resetTarget();
+  };
+
+  const onFocus = (e) => {
+    const t = targetFor(e.target);
+    if (t) rail.setTarget(t);
+  };
+
+  const onBlur = (e) => {
+    const t = targetFor(e.target);
+    if (t) rail.resetTarget();
+  };
+
+  const onClick = (e) => {
+    const t = targetFor(e.target);
+    if (t) rail.setTarget(t);
+  };
+
+  const onKey = (e) => {
+    if (e.key === 'Escape') rail.resetTarget();
+  };
+
+  document.addEventListener('pointerenter', onEnter, true);
+  document.addEventListener('pointerleave', onLeave, true);
+  document.addEventListener('focusin', onFocus, true);
+  document.addEventListener('focusout', onBlur, true);
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('keydown', onKey, true);
+}
+
+/* ==========================================================================
    6. BOOT
    ========================================================================== */
 function boot() {
@@ -637,11 +690,16 @@ function boot() {
     // scroll 0 the real signature.svg sits centred over the portrait; scrolling
     // unspools its tail into the 1px coordinate rail on the right edge.
     // Layout is cached on (debounced) resize; scroll only writes GPU props.
-    initSignatureRail({
+    const rail = initSignatureRail({
       sigEl: document.getElementById('heroSignature'),
       stage: document.getElementById('orbitStage'),
       railEl: document.getElementById('heroRail'),
     });
+
+    // Split-plane telemetry: hover/focus/select a build row or index card →
+    // push its tint + rail target to the hero stage (CSS custom properties,
+    // zero layout reads). Reset on pointerleave / blur / Escape.
+    initHeroTelemetry(rail);
 
     // Prism Grid follows the dark ⇄ light theme: re-read tokens + repaint.
     const prism = initPrismGrid({

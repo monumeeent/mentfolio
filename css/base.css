@@ -12,7 +12,10 @@ html {
   font-size: 16px;
   line-height: 1.5;
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  /* `clip` (not hidden): prevents horizontal scroll WITHOUT creating a scroll
+     container, so the fixed/anchor rail + signature can never be clipped by an
+     ancestor overflow. */
+  overflow-x: clip;
   transition: background-color 0.4s var(--ease-spring), color 0.3s var(--ease-spring);
   scroll-padding-top: 72px;
 }
@@ -22,7 +25,7 @@ body {
   color: var(--text);
   min-height: 100vh;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   transition: background-color 0.4s var(--ease-spring), color 0.3s var(--ease-spring);

@@ -114,6 +114,40 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
     }
   };
 
+  /* ---- split-plane telemetry: push project tint + rail target into CSS vars ----
+     Writes ONLY CSS custom properties on the stage (compositor-friendly, no
+     layout reads). The CSS transitions take care of the visual change:
+       --prism-tint / --prism-tint-mix → hero grid wash
+       --rail-progress-target         → .rail-live stroke
+     State class `is-telemetry` toggles the active stroke. */
+  let lastTint = '';
+  let lastTarget = '';
+  const setTarget = (t) => {
+    if (disposed) return;
+    const tint = t?.tint || '';
+    const railTarget = t?.railTarget || '';
+    if (tint !== lastTint) {
+      lastTint = tint;
+      if (tint) {
+        stage.style.setProperty('--prism-tint', tint);
+        stage.style.setProperty('--prism-tint-mix', '18%');
+      } else {
+        stage.style.removeProperty('--prism-tint');
+        stage.style.removeProperty('--prism-tint-mix');
+      }
+    }
+    if (railTarget !== lastTarget) {
+      lastTarget = railTarget;
+      if (railTarget) {
+        stage.style.setProperty('--rail-progress-target', railTarget);
+      } else {
+        stage.style.removeProperty('--rail-progress-target');
+      }
+    }
+    stage.classList.toggle('is-telemetry', !!t);
+  };
+  const resetTarget = () => setTarget(null);
+
   /* ---- render state (GPU-composited only: transform, opacity, dashoffset) ---- */
   const apply = () => {
     if (disposed) return;
@@ -290,6 +324,8 @@ export function initSignatureRail({ sigEl = null, stage = null, railEl = null, o
       if (rm) { progress = target; apply(); return; }
       schedule();
     },
+    setTarget,
+    resetTarget,
     dispose() {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);

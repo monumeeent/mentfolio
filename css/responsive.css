@@ -7,8 +7,12 @@
    ========================================================================== */
 @media (max-width: 1024px) {
   .hero__stage {
-    height: calc(100svh - var(--hero-top));
-    max-height: 820px;
+    height: var(--hero-h-desktop);
+    max-height: var(--hero-h-desktop);
+  }
+
+  .hero__rail {
+    --rail-edge-offset: var(--rail-x-mobile);
   }
 
   .hero__signature {
@@ -126,18 +130,24 @@
     align-items: flex-start;
   }
 
-  /* Hero: full-bleed stage; edge metadata stays pinned inside */
+  /* Hero: compact 3-zone stage — top micro-bar / centre signature+portrait /
+     bottom utility dock. Height token keeps 01 / INDEX peeking near the fold. */
   .hero {
     padding-top: var(--hero-top);
   }
 
   .hero__stage {
-    height: calc(100svh - var(--hero-top));
-    min-height: 560px;
-    max-height: 800px;
+    height: var(--hero-h-mobile);
+    min-height: 0;
+    max-height: none;
+  }
+
+  .hero__rail {
+    --rail-edge-offset: var(--rail-x-mobile);
   }
 
   .hero__signature {
+    --sig-lift-y: var(--hero-sig-lift-mobile);
     width: min(96vw, 720px);
   }
 
@@ -145,13 +155,45 @@
     height: min(54%, 480px);
   }
 
+  /* Zone 1 — top micro-bar: identity stacked, MENT wordmark on the right */
+  .hero__bar {
+    top: 12px;
+    left: var(--gutter);
+    right: var(--gutter);
+    max-width: none;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .hero__bar-meta {
+    display: block;
+    margin-left: auto;
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  /* Zone 3 — bottom utility dock: CTA left, index + progress right */
+  .hero__dock {
+    padding: 0 var(--gutter) 14px;
+  }
+
+  .hero__dock .hero__cta {
+    padding-bottom: 0;
+  }
+
+  .hero__dock .hero__corner--br {
+    padding-bottom: 0;
+  }
+
   .hero__corner--tl {
-    top: 14px;
+    top: 12px;
     left: var(--gutter);
   }
 
   .hero__corner--tr {
-    top: 14px;
+    top: 12px;
     right: var(--gutter);
   }
 
@@ -177,6 +219,10 @@
     font-size: 0.58rem;
   }
 
+  .hero__progress-track {
+    width: 84px;
+  }
+
   .toast {
     bottom: 76px;
     max-width: calc(100vw - 24px);
@@ -194,9 +240,13 @@
   }
 
   .hero__stage {
-    height: calc(100svh - var(--hero-top));
-    min-height: 520px;
-    max-height: 740px;
+    height: var(--hero-h-mobile);
+    min-height: 460px;
+    max-height: 580px;
+  }
+
+  .hero__rail {
+    --rail-edge-offset: var(--rail-x-mobile);
   }
 
   .portrait {
@@ -219,6 +269,11 @@
   .hero .hero__cta {
     left: var(--gutter);
     bottom: 16px;
+  }
+
+  .hero__dock .hero__cta {
+    left: auto;
+    bottom: auto;
   }
 
   .slips {
@@ -274,6 +329,55 @@
   .filter-btn {
     flex: 1 1 auto;
     text-align: center;
+  }
+}
+
+/* ==========================================================================
+   4b. FILTER STRIP ≤ 430px — single horizontally scrollable row, no wrap
+   (ALL / WEB / 3D / MOBILE + category chips), 44px+ tap targets, hidden bar.
+   ========================================================================== */
+@media (max-width: 430px) {
+  .filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .queue-strip__chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  .queue-strip__chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tray-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 44px;
   }
 }
 

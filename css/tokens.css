@@ -77,13 +77,29 @@
   --accent-3: #738290;
   --accent-4: #e4f0d0;
 
+  /* Hero framing — mobile-first compression + laptop fold cap */
+  --hero-h-mobile: clamp(460px, 66svh, 580px);
+  --hero-h-desktop: clamp(640px, 86vh, 880px);
+  --hero-sig-lift-mobile: -18%;
+  --hero-sig-lift-desktop: -22%;
+  --rail-x-mobile: 8px;
+  --rail-x-desktop: 12px;
+
   /* Prism Grid — vanilla canvas background (Originkit preset defaults) */
   --prism-bg: transparent;
-  --prism-box-size: 20px;
+  --prism-box-mobile: 28px;
+  --prism-box-desktop: 20px;
+  --prism-box-size: var(--prism-box-desktop);
   --prism-border-width: 10px;
   --prism-border-color: #14141433;
   --prism-cell-color: #ffffff;
   --prism-fade-ms: 1000;
+
+  /* Split-plane telemetry — the hero grid + rail react to the hovered build.
+     Dark defaults: pure OLED #000000 + #FFFFFF (contrast floor never degrades). */
+  --prism-tint: #000000;
+  --prism-tint-mix: 0%;
+  --rail-progress-target: #ffffff;
 
   /* Signature / rope — crisp #FFFFFF ink on OLED #000000, no bloom */
   --rope-color: #ffffff;
@@ -129,7 +145,7 @@
   /* Rail track must read clearly against pure #000 (visible at scroll 0) */
   --rail-color: rgba(255, 255, 255, 0.55);
   --rail-color-live: var(--rope-color);
-  --rail-edge-offset: 10px; /* distance of the rail from the right edge */
+  --rail-edge-offset: var(--rail-x-desktop); /* distance of the rail from the right edge */
   --rail-fade-start: 0.35;   /* scroll progress where the tail starts unspooling */
   --sig-morph-ease: 0.25;    /* 0 = linear, 1 = slow-in / fast-out */
 
@@ -171,6 +187,10 @@ html[data-theme="light"] {
   --prism-bg: transparent;
   --prism-border-color: rgba(20, 23, 26, 0.2);
   --prism-cell-color: #14171a;
+
+  /* Telemetry channels — light defaults invert the ink so contrast never degrades */
+  --prism-tint: #ffffff;
+  --rail-progress-target: #14171a;
 
   --rope-color: #14171a;
   --rope-node: #14171a;

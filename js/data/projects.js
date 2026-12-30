@@ -94,6 +94,8 @@ export const PROJECTS = [
     lowRam: true,
     zeroCostStatic: true,
     cover: 'assets/images/projects/ment.svg',
+    /* Split-plane telemetry: haze tint + rail target + coordinate code */
+    telemetry: { tint: '#a1b5d8', railTarget: '#ffffff', code: 'MENT-01' },
     links: [
       { label: 'This site', url: '#' },
       { label: 'Source', url: 'https://github.com/monumeeent' },
@@ -114,6 +116,7 @@ export const PROJECTS = [
     lowRam: true,
     zeroCostStatic: true,
     cover: 'assets/images/projects/syllabuscanvas.svg',
+    telemetry: { tint: '#c2d8b9', railTarget: '#ffffff', code: 'SYLL-03' },
     links: [{ label: 'Demo', url: 'https://github.com/monumeeent' }],
   },
   {
@@ -131,6 +134,7 @@ export const PROJECTS = [
     lowRam: true,
     zeroCostStatic: true,
     cover: 'assets/images/projects/dayframe.svg',
+    telemetry: { tint: '#e4f0d0', railTarget: '#ffffff', code: 'DAYF-05' },
     links: [{ label: 'Demo', url: 'https://github.com/monumeeent' }],
   },
   {
@@ -148,6 +152,7 @@ export const PROJECTS = [
     lowRam: false,
     zeroCostStatic: true,
     cover: 'assets/images/projects/rcube3d.svg',
+    telemetry: { tint: '#a1b5d8', railTarget: '#ffffff', code: 'RCUB-04' },
     links: [{ label: 'Demo', url: 'https://github.com/monumeeent' }],
   },
   {
@@ -165,6 +170,7 @@ export const PROJECTS = [
     lowRam: false,
     zeroCostStatic: false,
     cover: 'assets/images/projects/mentsic.svg',
+    telemetry: { tint: '#738290', railTarget: '#ffffff', code: 'MENT-02' },
     links: [{ label: 'Repo', url: 'https://github.com/monumeeent' }],
   },
   {
@@ -182,6 +188,7 @@ export const PROJECTS = [
     lowRam: true,
     zeroCostStatic: true,
     cover: 'assets/images/projects/mentoney.svg',
+    telemetry: { tint: '#e4f0d0', railTarget: '#ffffff', code: 'MENT-06' },
     links: [{ label: 'Demo', url: 'https://github.com/monumeeent' }],
   },
   {
@@ -199,6 +206,7 @@ export const PROJECTS = [
     lowRam: true,
     zeroCostStatic: true,
     cover: 'assets/images/projects/studyos.svg',
+    telemetry: { tint: '#c2d8b9', railTarget: '#ffffff', code: 'STUD-07' },
     links: [{ label: 'Demo', url: 'https://github.com/monumeeent' }],
   },
 ];
@@ -206,6 +214,24 @@ export const PROJECTS = [
 /** Look up a project by its id (used by drawer deep-links ?project=). */
 export function getProject(id) {
   return PROJECTS.find((p) => p.id === id) || null;
+}
+
+/**
+ * Split-plane telemetry for a project: the hero grid tint + rail target.
+ * Returns null for unknown ids. Always returns CSS-safe values; `railTarget`
+ * falls back to the theme's ink when a build has none.
+ * @param {string} id
+ */
+export function projectTelemetry(id) {
+  const p = getProject(id);
+  if (!p) return null;
+  const t = p.telemetry || {};
+  return {
+    id: p.id,
+    code: t.code || p.id.toUpperCase(),
+    tint: t.tint || 'transparent',
+    railTarget: t.railTarget || 'currentColor',
+  };
 }
 
 /**

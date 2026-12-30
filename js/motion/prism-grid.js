@@ -38,7 +38,9 @@ const readTokens = () => {
   };
   return {
     bg: str('--prism-bg', 'transparent'),
-    boxSize: px('--prism-box-size', DEFAULTS.boxSize),
+    boxMobile: px('--prism-box-mobile', 28),
+    boxDesktop: px('--prism-box-desktop', DEFAULTS.boxSize),
+    boxSize: px('--prism-box-desktop', DEFAULTS.boxSize),
     borderWidth: px('--prism-border-width', DEFAULTS.borderWidth),
     borderColor: str('--prism-border-color', DEFAULTS.borderColor),
     cellColor: str('--prism-cell-color', DEFAULTS.colors[0]),
@@ -287,11 +289,30 @@ export function initPrismGrid({ canvas = null, host = null, options = {} } = {})
     lightCellAt(e.clientX, e.clientY);
   };
 
-  // Coalesce every resize into a single rAF.
+  // Responsive boxSize: mobile token (28px) on narrow viewports, desktop (20px)
+  // otherwise. Only recompute when the media-query result actually flips, so a
+  // normal resize never re-tokenises; the rebuild then re-indexes the lattice.
+  let boxMobile = TOKENS.boxMobile;
+  let boxDesktop = TOKENS.boxDesktop;
+  const mqMobile = 'matchMedia' in window ? window.matchMedia('(max-width: 768px)') : null;
+  let isMobile = mqMobile ? mqMobile.matches : false;
+  const pickBoxSize = () => {
+    if (opts0.boxSize != null) return;
+    boxSize = Math.max(4, isMobile ? boxMobile : boxDesktop);
+  };
+  pickBoxSize();
+
+  // Coalesce every resize into a single rAF; switches box size when the
+  // viewport crosses the mobile breakpoint.
   const onResize = () => {
     if (disposed || resizeRaf) return;
     resizeRaf = requestAnimationFrame(() => {
       resizeRaf = 0;
+      const nextMobile = mqMobile ? mqMobile.matches : false;
+      if (nextMobile !== isMobile) {
+        isMobile = nextMobile;
+        pickBoxSize();
+      }
       rebuild();
     });
   };
@@ -345,7 +366,9 @@ export function initPrismGrid({ canvas = null, host = null, options = {} } = {})
     // Always re-read the CSS tokens — options passed by callers win per-key.
     const t = readTokens();
     borderColor = opts0.borderColor ?? t.borderColor;
-    boxSize = Math.max(4, opts0.boxSize ?? t.boxSize);
+    boxMobile = t.boxMobile;
+    boxDesktop = t.boxDesktop;
+    boxSize = opts0.boxSize != null ? Math.max(4, opts0.boxSize) : Math.max(4, isMobile ? boxMobile : boxDesktop);
     borderWidth = Math.max(0, opts0.borderWidth ?? t.borderWidth);
     cellColor = opts0.colors?.[0] ?? t.cellColor;
     colors = opts0.colors && opts0.colors.length ? opts0.colors : [cellColor];
@@ -355,6 +378,13 @@ export function initPrismGrid({ canvas = null, host = null, options = {} } = {})
     dirty = true;
     render();
   };
+
+  // Media-query change (viewport crosses the mobile breakpoint) → same debounced
+  // single-rAF path as resize; box size re-picked there.
+  const onMqChange = () => onResize();
+  if (mqMobile) {
+    if ('addEventListener' in mqMobile) mqMobile.addEventListener('change', onMqChange);
+  }
 
   // Pointer listeners on the window (canvas has pointer-events: none and sits
   // under the portrait/signature, so the stage itself would never receive them).
@@ -369,6 +399,7 @@ export function initPrismGrid({ canvas = null, host = null, options = {} } = {})
   return {
     get ready() { return true; },
     get cellCount() { return cols * rows; },
+    get boxSize() { return boxSize; },
     refreshTheme,
     dispose() {
       if (disposed) return;
@@ -379,6 +410,7 @@ export function initPrismGrid({ canvas = null, host = null, options = {} } = {})
       resizeRaf = 0;
       io?.disconnect();
       ro?.disconnect();
+      mqMobile?.removeEventListener?.('change', onMqChange);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', onScroll);

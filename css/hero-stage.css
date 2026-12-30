@@ -5,19 +5,20 @@
 /* ==========================================================================
    1. HERO SIGNATURE → HAIRLINE-RAIL MORPH
    At scroll 0 the real signature.svg sits centred over the portrait. Scrolling
-   unspools its tail into a 1px vertical coordinate rail on the right edge
+   unspools its tail into a vertical coordinate rail on the right edge
    (#heroRail). Motion is GPU-only: transforms + stroke-dashoffset.
    Rule 1: crisp #FFFFFF ink on #000000 — NO bloom, NO drop-shadow, NO blur.
    ========================================================================== */
 .hero__signature {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 40%;
   z-index: 2;
   width: clamp(560px, 62vw, 1080px);
-  /* --sig-lift-y (css/tokens.css) lifts the signature slightly above the
+  /* --hero-sig-lift-mobile / -desktop (tokens.css) lift the signature above the
      portrait at scroll 0 — GPU transform only, no layout. Clamped so the ink
      never clips at 1600x900 or 390px. */
+  --sig-lift-y: var(--hero-sig-lift-desktop);
   transform: translate3d(calc(-50% + var(--sig-drift-x, 0px)),
       calc(-50% + var(--sig-drift-y, 0px) + var(--sig-lift-y, 0px)),
       0);
@@ -40,7 +41,7 @@
   fill: currentColor;
 }
 
-/* The 1px coordinate rail on the right edge of the stage. The live path is
+/* The coordinate rail on the right edge of the stage. The live path is
    drawn top → bottom via stroke-dashoffset (GPU-only, no layout work). */
 .hero__rail {
   position: absolute;
@@ -55,6 +56,8 @@
   overflow: visible;
   /* Visible from scroll 0: the JS only nudges --rail-p / dashoffset. */
   opacity: 1;
+  /* Rail edge distance: mobile/desktop token (JS reads --rail-edge-offset). */
+  --rail-edge-offset: var(--rail-x-desktop);
 }
 
 /* The initial track is ALWAYS visible (≥0.42 white on #000) — it is the rail's
@@ -90,6 +93,17 @@
   vector-effect: non-scaling-stroke;
   /* JS drives stroke-dashoffset only; the live stroke is the unspooled part. */
   opacity: 0.35;
+  /* Split-plane telemetry target: the active build recolours + thickens the
+     live stroke. Compositor-friendly props only (stroke/stroke-width), with
+     the token fallback so it never loses contrast. */
+  transition: stroke 0.35s var(--ease-out), stroke-width 0.3s var(--ease-out);
+}
+
+/* Telemetry push from an index card / row: --rail-progress-target is the
+   project tint. Applied via stroke + a cheap width bump — no layout reads. */
+.is-telemetry .hero__rail .rail-live {
+  stroke: var(--rail-progress-target, var(--rail-color-live));
+  stroke-width: calc(var(--rail-weight) + 1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -102,7 +116,7 @@
 /* At 390px the signature is wider than the viewport; cap the lift so the ink
    never pushes above the stage (max() on negatives picks the smaller lift). */
 @media (max-width: 560px) {
-  .hero__signature { --sig-lift-y: max(-6vh, -24px); }
+  .hero__signature { --sig-lift-y: var(--hero-sig-lift-mobile); }
 }
 
 /* ==========================================================================
@@ -168,16 +182,24 @@
   padding: var(--hero-top) 0 0;
 }
 
-/* Fits the first viewport below the nav band: 100svh minus --hero-top. */
+/* Fits the first viewport below the nav band; desktop capped at --hero-h-desktop
+   so the portrait shoulder/crown balance and the 01 / INDEX cue stay framed at
+   1600x900. Mobile uses --hero-h-mobile for a compact 3-zone stage. */
 .hero__stage {
   position: relative;
   width: 100%;
-  height: calc(100svh - var(--hero-top));
-  min-height: 560px;
-  max-height: 980px;
+  height: var(--hero-h-desktop);
+  min-height: 460px;
   margin-inline: auto;
-  overflow: hidden;
+  /* The rail is anchored inside the stage; `clip` is avoided on purpose —
+     overflow stays visible so the rail can never be clipped by an ancestor. */
+  overflow: visible;
   background: var(--bg);
+  isolation: isolate;
+}
+
+@media (max-width: 768px) {
+  .hero__stage { height: var(--hero-h-mobile); }
 }
 
 /* ---- Prism Grid: vanilla canvas behind the portrait, signature and rail.
@@ -191,6 +213,26 @@
   display: block;
   z-index: 0;
   pointer-events: none;
+}
+
+/* Split-plane telemetry wash: a faint tint over the prism lattice driven by
+   --prism-tint (active build) + --prism-tint-mix (0% at rest). Opacity only →
+   compositor-friendly, never repaints the canvas; sits above the grid (0) and
+   below the signature (2) / portrait (5). */
+.hero__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 32%, var(--prism-tint) 0%, transparent 68%);
+  opacity: var(--prism-tint-mix, 0%);
+  transition: opacity 0.45s var(--ease-out);
+  mix-blend-mode: screen;
+}
+
+html[data-theme="light"] .hero__stage::after {
+  mix-blend-mode: multiply;
 }
 
 /* ---- 3D bust point cloud REMOVED — see .hero__rail (signature → rail morph).
@@ -216,6 +258,16 @@
   justify-items: center;
   pointer-events: none;
   will-change: transform;
+}
+
+/* Mobile: portrait stays centered behind the lifted signature, never clipped at
+   the top/bottom edge (GPU translateY only; height is a % of the compact stage). */
+@media (max-width: 768px) {
+  .portrait {
+    bottom: 4px;
+    height: min(56%, 430px);
+    transform: translate3d(calc(-50% + var(--drift-x, 0px)), calc(var(--drift-y, 0px) - 6px), 0);
+  }
 }
 
 /* Rim light: a CRISP 1px edge — 0 blur, 1px offset, in the rim colour. */
@@ -257,7 +309,9 @@
 
 /* ---- EDGE MICRO-METADATA ─────────────────────────────────────────────
    Corners carry ONLY micro-metadata: identity (TL), coordinates + live
-   local time (TR), scroll index + 1px progress rail (BR), CTA (BL). */
+   local time (TR), scroll index + 1px progress rail (BR), CTA (BL).
+   The TL corner is the stage's top micro-bar; the BR corner + CTA form the
+   bottom utility dock so the mobile stage reads as 3 compact zones. */
 .hero__corner {
   position: absolute;
   z-index: 20;
@@ -283,6 +337,44 @@
   bottom: clamp(16px, 2.4vw, 32px);
   right: var(--gutter);
   justify-items: end;
+}
+
+/* Top micro-bar: identity + compact wordmark, hairline under it. */
+.hero__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero__bar-meta {
+  display: none;
+}
+
+/* Bottom utility dock: CTA left + scroll index/progress right, aligned to the
+   same baseline so the dock reads as one strip on mobile. */
+.hero__dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 var(--gutter) clamp(16px, 2.4vw, 32px);
+  pointer-events: none;
+}
+
+.hero__dock .hero__corner--br {
+  position: static;
+  margin-left: auto;
+  pointer-events: none;
+}
+
+.hero__dock .hero__cta {
+  pointer-events: auto;
 }
 
 .hero__corner-name {
@@ -345,6 +437,15 @@
   text-transform: uppercase;
   transition: gap 0.3s var(--ease-spring), border-color 0.25s ease, color 0.25s ease,
     padding 0.4s var(--ease-spring), opacity 0.3s ease;
+}
+
+/* Inside the bottom dock the CTA flows with the index instead of anchoring */
+.hero__dock .hero__cta {
+  position: static;
+}
+
+.hero__dock .hero__corner--br {
+  padding-bottom: 6px;
 }
 
 .hero .hero__cta:hover,

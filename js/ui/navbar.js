@@ -58,10 +58,11 @@ export function initNavbar({ onSearch = null, onReplaySignature = null, toggleTh
   window.addEventListener('resize', remeasureHero, { passive: true });
 
   const onScroll = () => {
-    if (scrollQueued) return;
+    if (scrollQueued || document.hidden) return;
     scrollQueued = true;
     requestAnimationFrame(() => {
       scrollQueued = false;
+      if (document.hidden) return;
       const y = window.scrollY;
       const scrolled = y > 24;
       if (scrolled !== lastScrolled) {
@@ -77,6 +78,9 @@ export function initNavbar({ onSearch = null, onReplaySignature = null, toggleTh
     });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) onScroll();
+  });
   onScroll();
 
   /* ------------------------------------------------------------------------
