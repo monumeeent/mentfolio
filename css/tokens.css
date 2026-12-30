@@ -77,6 +77,14 @@
   --accent-3: #738290;
   --accent-4: #e4f0d0;
 
+  /* Prism Grid — vanilla canvas background (Originkit preset defaults) */
+  --prism-bg: transparent;
+  --prism-box-size: 20px;
+  --prism-border-width: 10px;
+  --prism-border-color: #14141433;
+  --prism-cell-color: #ffffff;
+  --prism-fade-ms: 1000;
+
   /* Signature / rope — crisp #FFFFFF ink on OLED #000000, no bloom */
   --rope-color: #ffffff;
   --rope-node: #ffffff;
@@ -158,6 +166,11 @@ html[data-theme="light"] {
   --accent-2: #5f8554;
   --accent-3: #a1b5d8;
   --accent-4: #4d6f45;
+
+  /* Prism Grid — inverted for the light terminal */
+  --prism-bg: transparent;
+  --prism-border-color: rgba(20, 23, 26, 0.2);
+  --prism-cell-color: #14171a;
 
   --rope-color: #14171a;
   --rope-node: #14171a;

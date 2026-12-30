@@ -166,6 +166,19 @@
   background: var(--bg);
 }
 
+/* ---- Prism Grid: vanilla canvas behind the portrait, signature and rail.
+   z-index 0 = the bottom of the stage stack; portrait (5), signature (2),
+   rail (3) and corner metadata (20) all paint above it. No overlay, no watermark. ---- */
+.hero__prism-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
 /* ---- 3D bust point cloud REMOVED — see .hero__rail (signature → rail morph).
    Kept only so a stale #bustCanvas in older markup stays invisible. ---- */
 .hero__bust {

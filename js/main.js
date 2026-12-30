@@ -8,6 +8,7 @@ import { initSignatureRope } from './motion/signature-rope.js';
 import { initAmbientCanvas, detectLowPower } from './motion/ambient-canvas.js';
 import { initPreviewStage } from './motion/preview-stage.js';
 import { initSignatureRail } from './motion/signature-rail.js';
+import { initPrismGrid } from './motion/prism-grid.js';
 import { initHeroMeta } from './ui/hero-meta.js';
 import {
   initMagneticButtons,
@@ -629,6 +630,13 @@ function boot() {
   });
 
   if (page === 'home') {
+    // Prism Grid background — vanilla canvas behind the portrait + signature
+    // (z-index 0 inside the hero stage; fades lit cells under the static grid).
+    initPrismGrid({
+      canvas: document.getElementById('heroPrismGrid'),
+      host: document.getElementById('orbitStage'),
+    });
+
     initHeroOrbit({ onOpenProject: drawer.open });
 
     // Signature → hairline-rail morph (replaces the old bust cloud/blob): at

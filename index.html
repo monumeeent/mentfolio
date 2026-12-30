@@ -168,6 +168,9 @@
       <section id="home" class="hero" aria-label="Intro">
         <h1 class="sr-only">MENT — Montasir Karim · Brutalist Spatial Terminal</h1>
         <div class="hero__stage" id="orbitStage">
+          <!-- Prism Grid background — vanilla canvas, z-index 0, behind portrait + signature -->
+          <canvas id="heroPrismGrid" class="hero__prism-grid" aria-hidden="true"></canvas>
+
           <!-- Signature → hairline-rail morph: the real assets/svg/signature.svg sits
                centred over the portrait; on scroll its tail unspools into the 1px
                vertical coordinate rail on the right edge (#heroRail). -->
