@@ -606,10 +606,11 @@ function boot() {
   const drawer = initProjectDrawer();
   const grids = initProjectGrids();
 
-  // The scroll rope + write-mask module used to own #heroSignature. The hero is now
-  // owned by the signature → hairline-rail morph (initSignatureRail below), so the
-  // rope module is skipped on home to avoid two controllers writing the same node.
-  const signature = page === 'home' ? { play() {} } : initSignatureRope();
+  // Full-page scroll rope (#scrollRopeLayer, page-wide) runs on home too; the
+  // hero signature stays owned by initSignatureRail, so the rope module's own
+  // signature/write-mask is skipped on home (skipSignature) while its rope and
+  // geometry still anchor to the signature's "r" tail.
+  const signature = initSignatureRope({ skipSignature: page === 'home' });
 
   const nav = initNavbar({
     onSearch: (query) => {
@@ -630,13 +631,6 @@ function boot() {
   });
 
   if (page === 'home') {
-    // Prism Grid background — vanilla canvas behind the portrait + signature
-    // (z-index 0 inside the hero stage; fades lit cells under the static grid).
-    initPrismGrid({
-      canvas: document.getElementById('heroPrismGrid'),
-      host: document.getElementById('orbitStage'),
-    });
-
     initHeroOrbit({ onOpenProject: drawer.open });
 
     // Signature → hairline-rail morph (replaces the old bust cloud/blob): at
@@ -648,6 +642,13 @@ function boot() {
       stage: document.getElementById('orbitStage'),
       railEl: document.getElementById('heroRail'),
     });
+
+    // Prism Grid follows the dark ⇄ light theme: re-read tokens + repaint.
+    const prism = initPrismGrid({
+      canvas: document.getElementById('heroPrismGrid'),
+      host: document.getElementById('orbitStage'),
+    });
+    document.addEventListener('ment:theme', () => prism.refreshTheme?.());
 
     // Hero edge micro-metadata: live clock + scroll index (00 / 04) + rail
     initHeroMeta({ showToast: nav.showToast });

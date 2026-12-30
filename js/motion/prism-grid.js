@@ -71,12 +71,16 @@ export function initPrismGrid({ canvas = null, host = null, options = {} } = {})
   if (!ctx) return noop;
 
   const TOKENS = readTokens();
-  const boxSize = Math.max(4, options.boxSize ?? TOKENS.boxSize);
-  const borderWidth = Math.max(0, options.borderWidth ?? TOKENS.borderWidth);
-  const borderColor = options.borderColor ?? TOKENS.borderColor;
-  const colors = options.colors && options.colors.length ? options.colors : [TOKENS.cellColor];
-  const fadeMs = Math.max(50, options.fadeMs ?? TOKENS.fadeMs);
-  const bg = options.bg ?? TOKENS.bg;
+  const opts0 = options || {};
+  // Look tokens: re-read on theme change so the grid follows dark ⇄ light.
+  // (Options passed explicitly by the caller always win over tokens.)
+  let boxSize = Math.max(4, opts0.boxSize ?? TOKENS.boxSize);
+  let borderWidth = Math.max(0, opts0.borderWidth ?? TOKENS.borderWidth);
+  let borderColor = opts0.borderColor ?? TOKENS.borderColor;
+  let colors = opts0.colors && opts0.colors.length ? opts0.colors : [TOKENS.cellColor];
+  let cellColor = colors[0];
+  const fadeMs = Math.max(50, opts0.fadeMs ?? TOKENS.fadeMs);
+  let bg = opts0.bg ?? TOKENS.bg;
 
   const target = host || el.parentElement || el;
 
@@ -98,11 +102,6 @@ export function initPrismGrid({ canvas = null, host = null, options = {} } = {})
   // top with arithmetic (window.scrollY, no layout read → no forced reflow).
   let rect = { left: 0, top: 0, width: 0, height: 0 };
   let layoutTop = 0;
-  const readRect = () => {
-    const r = target.getBoundingClientRect();
-    rect = { left: r.left, top: r.top, width: r.width, height: r.height };
-    layoutTop = r.top + window.scrollY;
-  };
   const syncScroll = () => {
     if (disposed) return;
     rect.top = layoutTop - window.scrollY;
@@ -340,6 +339,23 @@ export function initPrismGrid({ canvas = null, host = null, options = {} } = {})
     ro.observe(target);
   }
 
+  /* ---- theme refresh: re-read CSS tokens, repaint the static lattice ---- */
+  const refreshTheme = () => {
+    if (disposed) return;
+    // Always re-read the CSS tokens — options passed by callers win per-key.
+    const t = readTokens();
+    borderColor = opts0.borderColor ?? t.borderColor;
+    boxSize = Math.max(4, opts0.boxSize ?? t.boxSize);
+    borderWidth = Math.max(0, opts0.borderWidth ?? t.borderWidth);
+    cellColor = opts0.colors?.[0] ?? t.cellColor;
+    colors = opts0.colors && opts0.colors.length ? opts0.colors : [cellColor];
+    bg = opts0.bg ?? t.bg;
+    paintGridLayer();
+    // Lit cells keep their colour; only the lattice beneath them changed.
+    dirty = true;
+    render();
+  };
+
   // Pointer listeners on the window (canvas has pointer-events: none and sits
   // under the portrait/signature, so the stage itself would never receive them).
   window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -353,6 +369,7 @@ export function initPrismGrid({ canvas = null, host = null, options = {} } = {})
   return {
     get ready() { return true; },
     get cellCount() { return cols * rows; },
+    refreshTheme,
     dispose() {
       if (disposed) return;
       disposed = true;

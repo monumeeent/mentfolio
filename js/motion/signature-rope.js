@@ -599,9 +599,9 @@ function createScrollDriver(rope, sectionHook) {
    ========================================================================== */
 
 /**
- * @param {{ replayButton?: HTMLElement | null }} opts
+ * @param {{ replayButton?: HTMLElement | null, skipSignature?: boolean }} opts
  */
-export async function initSignatureRope({ replayButton = null } = {}) {
+export async function initSignatureRope({ replayButton = null, skipSignature = false } = {}) {
   const pageRoot = document.getElementById('pageRoot');
   const ropeLayer = document.getElementById('scrollRopeLayer');
   const sigEl = document.getElementById('heroSignature');
@@ -618,8 +618,11 @@ export async function initSignatureRope({ replayButton = null } = {}) {
    * Hero signature: the user's signature.svg is inlined into #heroSignature and
    * written left → right with a mask sweep. It sits BELOW the portrait but ABOVE
    * the stage background (z-index in css/hero-stage.css).
+   * When skipSignature is set (home page), #heroSignature is owned by the
+   * signature → hairline-rail module instead, so we only compute geometry —
+   * the page-wide rope still anchors to the signature's "r" tail.
    */
-  if (sigEl && svg) {
+  if (!skipSignature && sigEl && svg) {
     sigEl.textContent = '';
     sigEl.appendChild(svg);
     maskCtl = setupWriteMask(svg);
