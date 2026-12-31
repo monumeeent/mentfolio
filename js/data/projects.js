@@ -12,7 +12,7 @@ export const PROFILE = {
   blurb:
     'I ship static, no-bundler web tools and OLED-first apps: ES modules, CSS custom properties, WebGL, and a scroll thread that runs on 4 GB hardware.',
   location: '36.6141° N · 110.2200° E',
-  email: 'hello@monumeeent.dev',
+  email: 'hello@monumeeent.2bd.net',
   socials: [
     { id: 'github', label: 'GitHub', handle: '@monumeeent', url: 'https://github.com/monumeeent' },
     { id: 'instagram', label: 'Instagram', handle: '@monumeeent', url: 'https://instagram.com/monumeeent' },
