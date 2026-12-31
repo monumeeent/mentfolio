@@ -1089,9 +1089,12 @@ textarea.field {
   --accent: #a1b5d8;
   --accent-2: #c2d8b9;
   --rope-color: #ffffff;
+  --footer-hair: rgba(255, 255, 255, 0.14);
 
   position: relative;
   background: #000;
+  /* pure OLED — flat fill, no gradient / glow / image behind the footer */
+  background-image: none;
   color: var(--text);
   overflow: hidden;
   border-top: 1px solid var(--line);
@@ -1099,71 +1102,39 @@ textarea.field {
   font-size: var(--text-small);
 }
 
-/* ---- monumental negative-space curtain: edge-to-edge MENT slab ---- */
+/* Light theme: footer stays pure #000 (the terminal's OLED floor), so tokens
+   for the subtree keep light-on-dark parity via the .signal-exit scope above. */
+html[data-theme="light"] .signal-exit {
+  --line: rgba(255, 255, 255, 0.12);
+  --line-bright: #ffffff;
+  --line-strong: rgba(255, 255, 255, 0.3);
+  --bg: #000000;
+}
+
+/* ---- pure #000000 shutter backdrop — flat, zero gradient, zero glow -------
+   (the old scanline slab was removed: it collided with labels and the rail) */
 .signal-exit__slab {
   position: absolute;
   inset: 0;
   z-index: 0;
-  display: grid;
-  place-items: center;
+  display: none;
   overflow: hidden;
   pointer-events: none;
-  --sx: 50%;
-  --sy: 50%;
 }
 
-/* The slab word must never exceed the viewport — clamp it to the container's
-   inline size so the monumental MENT never clips laterally on phones. */
 .signal-exit__slab-word {
-  max-width: 100%;
-  overflow: hidden;
-}
-
-/* The slab word is transparent; the refraction field (scanlines only — the
-   radial glow was removed so the OLED #000000 void stays flat and pure).
-   Brightest centre ≈ 5% white, clamped far below the foreground, which keeps
-   telemetry/copyright AAA. */
-.signal-exit__slab-word {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(9rem, 27vw, 28rem);
-  line-height: 0.72;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
-  color: transparent;
-  background:
-    repeating-linear-gradient(0deg,
-      rgba(255, 255, 255, 0.05) 0,
-      rgba(255, 255, 255, 0.05) 1px,
-      transparent 1px,
-      transparent 3px);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  user-select: none;
-}
-
-/* The 1px right rail — the signature rope's echo running down the footer gutter. */
-.signal-exit__slab::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: clamp(16px, 2vw, 40px);
-  width: 1px;
-  background: linear-gradient(180deg,
-    transparent,
-    rgba(255, 255, 255, 0.16) 30%,
-    rgba(255, 255, 255, 0.16) 70%,
-    transparent);
+  display: none;
 }
 
 .signal-exit__inner {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: clamp(32px, 5vw, 56px);
+  gap: clamp(24px, 4vw, 44px);
   padding: clamp(56px, 9vw, 110px) 0 clamp(44px, 6vw, 72px);
+  /* Reserve rail clearance on the right: #heroRail sits --rail-x-* from the
+     viewport edge and runs the full height, so footer rows stop before it. */
+  padding-right: var(--footer-rail-clear);
   min-width: 0;
 }
 
@@ -1210,7 +1181,7 @@ textarea.field {
 .signal-exit__item {
   position: relative;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 9px;
   padding: 15px 16px;
   border-top: 1px solid transparent;
@@ -1224,6 +1195,7 @@ textarea.field {
   background: transparent;
   cursor: pointer;
   overflow: hidden;
+  min-height: 44px;
   transition: color 0.3s ease, border-color 0.3s ease;
 }
 
@@ -1309,13 +1281,100 @@ textarea.field {
   color: var(--accent-2);
 }
 
-/* ---- locked base row: copyright (in place) + one-shot exit pill (bottom-right) ---- */
+/* ---- locked base row: copyright (in place) + return-to-top ---- */
 .signal-exit__base {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 12px 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--footer-hair, var(--border));
+}
+
+/* ---- Shutter Telemetry Scrubber: hold-to-copy email row --------------------
+   Row A: the email pill + a 2px hairline scrubber track whose fill is scaled
+   by transform: scaleX (GPU-composited). The track sits on its own hairline
+   row so nothing overlaps the telemetry or the rail. */
+.signal-exit__scrub {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--footer-hair, var(--border));
+  min-width: 0;
+}
+
+.signal-exit__scrub-track {
+  position: relative;
+  display: block;
+  height: 2px;
+  min-width: 0;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.signal-exit__scrub-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-2);
+  transform: scaleX(0);
+  transform-origin: left center;
+  /* JS writes scaleX only — no layout reads, compositor-friendly */
+  transition: transform 0.12s linear;
+}
+
+.signal-exit__scrub.is-scrubbing .signal-exit__scrub-fill {
+  transition: none;
+}
+
+.signal-exit__scrub.is-copied .signal-exit__scrub-track {
+  background: var(--accent-2);
+}
+
+.signal-exit__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Return-to-top — a plain hairline text button, distinct row on mobile */
+.signal-exit__top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.signal-exit__top:hover,
+.signal-exit__top:focus-visible {
+  color: var(--text);
+}
+
+.signal-exit__top span {
+  display: inline-block;
+  transition: transform 0.3s var(--ease-spring);
+}
+
+.signal-exit__top:hover span {
+  transform: translateY(-2px);
 }
 
 .signal-exit__copyright {
@@ -1332,14 +1391,15 @@ textarea.field {
   letter-spacing: 0.12em;
 }
 
-/* One-shot exit gesture: hold / drag-to-top fills the ring; complete copies. */
+/* Hold-to-copy email pill — flat hairline box, no ring SVG; the scrubber
+   hairline next to it shows the 650ms hold progress. */
 .signal-exit__pill {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  padding: 6px 16px 6px 8px;
+  padding: 6px 14px;
   border-radius: 0;
   border: 1px solid var(--border);
   background: transparent;
@@ -1362,31 +1422,11 @@ textarea.field {
   background: color-mix(in srgb, var(--accent-2) 14%, transparent);
 }
 
-.signal-exit__ring {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  transform: rotate(-90deg);
-}
-
-.signal-exit__ring-bg {
-  fill: none;
-  stroke: var(--border);
-  stroke-width: 2;
-}
-
-/* ring foreground — circumference for r=16 is 100.53; offset drives progress */
-.signal-exit__ring-fg {
-  fill: none;
-  stroke: var(--accent-2);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 100.53;
-  stroke-dashoffset: 100.53;
-}
-
 .signal-exit__pill-label {
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .signal-exit__pill-hint {
@@ -1395,47 +1435,28 @@ textarea.field {
   color: var(--text-faint);
 }
 
-/* ---- reduced-motion floor: freeze the refraction, static high-contrast strip ---- */
+/* ---- reduced-motion floor: no transitions, static hairline strip ---- */
 @media (prefers-reduced-motion: reduce) {
-  .signal-exit__slab-word {
-    background:
-      repeating-linear-gradient(0deg,
-        rgba(255, 255, 255, 0.05) 0,
-        rgba(255, 255, 255, 0.05) 1px,
-        transparent 1px,
-        transparent 3px);
-  }
-
   .signal-exit__item::after,
-  .signal-exit__telemetry-line {
+  .signal-exit__telemetry-line,
+  .signal-exit__scrub-fill,
+  .signal-exit__top span {
     transition: none;
   }
-}
-
-/* Low-RAM: drop the scanline texture, keep a flat low-luminance slab */
-html.low-power .signal-exit__slab-word {
-  background:
-    repeating-linear-gradient(0deg,
-      rgba(255, 255, 255, 0.05) 0,
-      rgba(255, 255, 255, 0.05) 1px,
-      transparent 1px,
-      transparent 3px);
 }
 
 /* ---- responsive ---- */
 @media (max-width: 768px) {
   .signal-exit__inner {
-    gap: 28px;
-    padding: 48px 0 40px;
-  }
-
-  .signal-exit__slab-word {
-    font-size: 32vw;
+    gap: 24px;
+    padding: 44px 0 36px;
+    padding-right: var(--footer-rail-clear);
   }
 
   .signal-exit__base {
     flex-direction: column;
     align-items: flex-start;
+    gap: 8px;
   }
 }
 
@@ -1447,13 +1468,15 @@ html.low-power .signal-exit__slab-word {
     gap: 4px;
   }
 
-  /* Exit strip: ONE horizontally scrollable row (no double-row wrap), 44px+
-     tap targets, hidden scrollbar — same pattern as the filter strip. */
+  /* Exit strip: ONE horizontally scrollable row with scroll-snap, 44px+ tap
+     targets, hidden scrollbar — 01 PROJECTS / 02 GITHUB / 03 INSTAGRAM / 04 X. */
   .signal-exit__strip {
     flex-wrap: nowrap;
     overflow-x: auto;
     overflow-y: hidden;
     white-space: nowrap;
+    scroll-snap-type: x mandatory;
+    scroll-padding-right: var(--footer-rail-clear);
     scrollbar-width: none;
     -ms-overflow-style: none;
     -webkit-overflow-scrolling: touch;
@@ -1466,12 +1489,13 @@ html.low-power .signal-exit__slab-word {
 
   .signal-exit__item {
     flex: 0 0 auto;
-    padding: 12px 10px;
+    padding: 12px 12px;
     min-height: 44px;
     align-items: center;
     font-size: 0.66rem;
     gap: 7px;
     white-space: nowrap;
+    scroll-snap-align: start;
   }
 
   .signal-exit__item-label {
@@ -1487,9 +1511,15 @@ html.low-power .signal-exit__slab-word {
     min-width: 0;
   }
 
-  /* Footer exit pill: full-width-safe, never overlaps the copyright */
+  /* Scrubber row: email pill on its own line, hairline track below it */
+  .signal-exit__scrub {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
   .signal-exit__pill {
     max-width: 100%;
+    justify-content: flex-start;
   }
 
   .signal-exit__pill-label {
@@ -1497,20 +1527,25 @@ html.low-power .signal-exit__slab-word {
     text-overflow: ellipsis;
     min-width: 0;
   }
+
+  .signal-exit__scrub-track {
+    width: 100%;
+  }
 }
 
-@media (max-width: 420px) {
+/* ≤ 430px — extra rail clearance so the rail never slices 04 X / telemetry */
+@media (max-width: 430px) {
+  .signal-exit__inner {
+    padding-right: calc(var(--rail-x-mobile, 8px) + 12px);
+  }
+
   .signal-exit__strip {
     gap: 2px;
   }
 
   .signal-exit__item {
-    padding: 12px 8px;
+    padding: 12px 10px;
     font-size: 0.62rem;
     gap: 6px;
-  }
-
-  .signal-exit__slab-word {
-    font-size: 29vw;
   }
 }

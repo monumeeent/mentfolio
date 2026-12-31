@@ -156,6 +156,13 @@
   --nav-band-scrolled: 52px;
   --hero-top: var(--nav-band);
   --gutter: clamp(16px, 3.6vw, 52px);
+
+  /* Footer — Shutter Telemetry Scrubber.
+     Rail clearance: footer rows stop before the right-edge #heroRail so it
+     never slices 04 X / SYSTEM NOMINAL. Hold-to-copy indicator timing. */
+  --footer-rail-clear: calc(var(--rail-x-desktop) + 12px);
+  --footer-hold-ms: 650;
+  --footer-hair: rgba(255, 255, 255, 0.14);
 }
 
 /* ==========================================================================

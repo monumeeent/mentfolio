@@ -1,18 +1,27 @@
 /* js/ui/signal-exit.js · connected: js/main.js, js/data/projects.js, css/components.css (§10 .signal-exit)
    code type: ui module · exports: initSignalExit
-   purpose: THE SIGNAL EXIT footer instrument — kinetic command strip, single re-framable
-   telemetry line, cursor-reactive low-luminance MENT slab, and a one-shot drag/hold
-   exit pill with a progress ring + instant keyboard fallback. Zero layout shift
-   (transform/opacity only), full <a>/<button> parity, reduced-motion floor. · last edit 2026-12-28 */
+   purpose: SHUTTER TELEMETRY SCRUBBER footer —
+   - kinetic command strip (01–04 links + 05 handle copy) built from PROFILE/PROJECTS
+   - single fixed-height telemetry line (re-frames via opacity, never reflows)
+   - hold-to-transmit email scrubber (650ms pointer hold → scaleX hairline,
+     clipboard copy with fallback, aria-live status)
+   - keyboard Enter/Space instant copy, ↑ TOP button honoring reduced motion
+   No layout reads inside pointermove/scroll/rAF; timers + listeners torn down.
+   · last edit 2026-12-31 */
 
 import { PROFILE, PROJECTS } from '../data/projects.js';
 
-const reducedMotion = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HOLD_MS = 650;
 
-/** Destination specs for the kinetic rail. Links + copy are the ONE source of action;
- *  the telemetry line is a read-only re-frame of whichever destination is hot.
- *  Page-aware: home opens the full index; the index page links back home. */
+const reducedMotion = () => {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+};
+
+/** Destination specs for the scrubber strip — all copy/handles come from PROFILE. */
 function buildDestinations() {
   const page = document.body?.dataset.page || 'home';
   const n = PROJECTS.length;
@@ -21,6 +30,7 @@ function buildDestinations() {
   const g = socialOf('github');
   const ig = socialOf('instagram');
   const x = socialOf('x');
+  const hrefOf = (s) => (s?.url || '').replace(/^https?:\/\//, '');
 
   const first = page === 'projects'
     ? {
@@ -50,8 +60,8 @@ function buildDestinations() {
       type: 'link',
       href: g?.url,
       cue: '↗',
-      read: `↗ ${g?.url.replace(/^https?:\/\//, '') ?? ''}`,
-      tag: `@${PROFILE.handle.replace(/^@/, '')}`,
+      read: `↗ ${hrefOf(g)}`,
+      tag: PROFILE.handle,
     },
     {
       id: 'instagram',
@@ -59,8 +69,8 @@ function buildDestinations() {
       type: 'link',
       href: ig?.url,
       cue: '↗',
-      read: `↗ ${ig?.url.replace(/^https?:\/\//, '') ?? ''}`,
-      tag: `@${PROFILE.handle.replace(/^@/, '')}`,
+      read: `↗ ${hrefOf(ig)}`,
+      tag: PROFILE.handle,
     },
     {
       id: 'x',
@@ -68,8 +78,8 @@ function buildDestinations() {
       type: 'link',
       href: x?.url,
       cue: '↗',
-      read: `↗ ${x?.url.replace(/^https?:\/\//, '') ?? ''}`,
-      tag: `@${PROFILE.handle.replace(/^@/, '')}`,
+      read: `↗ ${hrefOf(x)}`,
+      tag: PROFILE.handle,
     },
     {
       id: 'handle',
@@ -77,7 +87,7 @@ function buildDestinations() {
       type: 'copy',
       cue: '⧉',
       read: 'INVESTIGATE · COPY HANDLE',
-      tag: `${PROFILE.handle}`,
+      tag: PROFILE.handle,
       copy: PROFILE.handle,
     },
   ];
@@ -87,19 +97,30 @@ function buildDestinations() {
 function makeTelemetry(slot) {
   const REST = 'SYSTEM NOMINAL · 7 BUILDS · ALL SIGNALS GREEN';
   let liveKey = null;
+  let raf1 = 0;
+  let raf2 = 0;
   const set = (dest) => {
+    if (!slot) return;
     const text = dest ? `${dest.read}  ·  ${dest.tag}` : REST;
     if (text === liveKey) return;
     liveKey = text;
     slot.classList.add('is-live');
-    window.requestAnimationFrame(() => {
+    raf1 = window.requestAnimationFrame(() => {
+      raf1 = 0;
       slot.textContent = text;
-      window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        raf2 = 0;
         slot.classList.remove('is-live');
       });
     });
   };
-  return { set };
+  const destroy = () => {
+    if (raf1) cancelAnimationFrame(raf1);
+    if (raf2) cancelAnimationFrame(raf2);
+    raf1 = 0;
+    raf2 = 0;
+  };
+  return { set, destroy };
 }
 
 function initCommandStrip(root, telemetryCtl) {
@@ -134,18 +155,18 @@ function initCommandStrip(root, telemetryCtl) {
 
     if (d.type === 'copy') {
       el.type = 'button';
-      el.addEventListener('click', () => copyText(d.copy, root));
+      el.addEventListener('click', () => copyText(d.copy, root, telemetryCtl));
     } else {
       el.href = d.href;
       el.target = d.href.startsWith('http') ? '_blank' : '_self';
       if (d.href.startsWith('http')) el.rel = 'noopener noreferrer';
     }
 
-    const hot = () => telemetryCtl.set(d);
+    const hot = () => telemetryCtl?.set(d);
     el.addEventListener('pointerenter', hot, { passive: true });
     el.addEventListener('focusin', hot);
-    el.addEventListener('pointerleave', () => telemetryCtl.set(null), { passive: true });
-    el.addEventListener('focusout', () => telemetryCtl.set(null));
+    el.addEventListener('pointerleave', () => telemetryCtl?.set(null), { passive: true });
+    el.addEventListener('focusout', () => telemetryCtl?.set(null));
 
     strip.appendChild(el);
   });
@@ -154,7 +175,7 @@ function initCommandStrip(root, telemetryCtl) {
   strip.setAttribute('aria-label', 'Exit destinations');
 }
 
-async function copyText(text, root) {
+async function copyText(text, root, telemetryCtl) {
   let ok = false;
   try {
     if (navigator.clipboard?.writeText) {
@@ -183,140 +204,179 @@ async function copyText(text, root) {
   line?.classList.add('is-copied');
   window.setTimeout(() => line?.classList.remove('is-copied'), 1400);
   root.dispatchEvent(new CustomEvent('ment:copied', { detail: { text, ok } }));
+  telemetryCtl?.set({ read: ok ? 'COPIED →' : 'COPY FAILED →', tag: text });
+  return ok;
 }
 
-/** One-shot exit gesture: hold / drag-to-top fills the ring; complete copies the brief. */
-function initExitPill(root, showToast) {
+/**
+ * Hold-to-transmit scrubber: pointerdown starts a 650ms hold; progress is a
+ * GPU-composited scaleX on the hairline fill. pointerup before 650ms cancels.
+ * Enter / Space on the pill copies instantly. No layout reads in rAF.
+ */
+function initScrubber(root, telemetryCtl, showToast) {
+  const scrub = root.querySelector('.signal-exit__scrub');
   const pill = root.querySelector('#signalExitPill') || root.querySelector('.signal-exit__pill');
-  if (!pill) return;
-  const ring = pill.querySelector('.signal-exit__ring-fg');
-  const label = pill.querySelector('.signal-exit__pill-label');
+  const fill = root.querySelector('#signalExitScrubFill') || root.querySelector('.signal-exit__scrub-fill');
+  const status = root.querySelector('#signalExitStatus') || root.querySelector('.signal-exit__sr');
+  const label = pill?.querySelector('.signal-exit__pill-label');
+  const hint = pill?.querySelector('.signal-exit__pill-hint');
+  if (!scrub || !pill || !fill) return { destroy() { } };
+
   const email = root.dataset.email || PROFILE.email;
-
   const reduce = reducedMotion();
-  const HOLD_MS = 950;
+  const labelRest = label?.textContent || email;
+  const hintRest = hint?.textContent || 'HOLD';
 
-  const C = ring ? 2 * Math.PI * Number(ring.dataset.r || 16) : 0;
-  if (ring) ring.dataset.c = String(C);
+  let raf = 0;
+  let holding = false;
+  let startT = 0;
+  let done = false;
+  let resetTimer = 0;
 
-  const setRing = (frac) => {
-    if (!ring || !C) return;
-    ring.style.strokeDashoffset = String((1 - Math.max(0, Math.min(1, frac))) * C);
+  const setFill = (frac) => {
+    const f = Math.max(0, Math.min(1, frac));
+    fill.style.transform = `scaleX(${f.toFixed(3)})`;
   };
 
-  let holding = false;
-  let raf = 0;
-  let startY = 0;
-  let startT = 0;
+  const setStatus = (msg) => {
+    if (status) status.textContent = msg;
+  };
 
-  const complete = (via) => {
-    void via;
-    setRing(1);
+  const stopHold = () => {
+    holding = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  };
+
+  const release = () => {
+    stopHold();
+    scrub.classList.remove('is-scrubbing', 'is-holding');
+    if (!done) {
+      // Cancelled before completion → hairline springs back (CSS transition).
+      setFill(0);
+      pill.classList.remove('is-done');
+    }
+  };
+
+  const complete = async () => {
+    if (done) return;
+    done = true;
+    stopHold();
+    setFill(1);
+    scrub.classList.remove('is-scrubbing');
+    scrub.classList.add('is-copied');
     pill.classList.add('is-done');
     if (label) label.textContent = 'COPIED ✓';
-    copyText(email, root);
-    showToast?.(`Contact copied — ${email}`);
-    window.setTimeout(() => {
+    if (hint) hint.textContent = 'COPIED';
+    setStatus(`Contact copied: ${email}`);
+    const ok = await copyText(email, root, telemetryCtl);
+    showToast?.(ok ? `Contact copied — ${email}` : `Could not copy — ${email}`);
+    if (!ok) setStatus(`Could not copy ${email}`);
+    resetTimer = window.setTimeout(() => {
+      resetTimer = 0;
+      done = false;
+      if (label) label.textContent = labelRest;
+      if (hint) hint.textContent = hintRest;
+      scrub.classList.remove('is-copied');
       pill.classList.remove('is-done');
-      if (label) label.textContent = email;
-      setRing(0);
+      setFill(0);
+      setStatus('');
     }, 1500);
-  };
-
-  const cancel = () => {
-    holding = false;
-    cancelAnimationFrame(raf);
-    setRing(0);
   };
 
   const tick = (now) => {
     if (!holding) return;
     const frac = Math.min(1, (now - startT) / HOLD_MS);
-    setRing(frac);
+    setFill(frac);
     if (frac >= 1) {
       holding = false;
-      complete('hold');
+      complete();
       return;
     }
     raf = window.requestAnimationFrame(tick);
   };
 
-  pill.addEventListener('pointerdown', (e) => {
-    if (reduce) {
-      complete('instant');
-      return;
-    }
+  const onDown = (e) => {
+    if (done) return;
+    if (e.button !== undefined && e.button !== 0) return;
     holding = true;
-    startY = e.clientY;
     startT = performance.now();
-    cancelAnimationFrame(raf);
+    scrub.classList.add('is-scrubbing');
+    scrub.classList.remove('is-copied');
+    scrub.classList.add('is-holding');
+    if (raf) cancelAnimationFrame(raf);
     raf = window.requestAnimationFrame(tick);
-  });
+  };
 
-  // Drag-to-top shortcut: while holding, drifting up past threshold fires instantly.
-  pill.addEventListener('pointermove', (e) => {
-    if (!holding) return;
-    if (startY - e.clientY > 26) {
-      holding = false;
-      cancelAnimationFrame(raf);
-      complete('drag');
-    }
-  }, { passive: true });
+  const onUp = () => {
+    if (holding) release();
+  };
 
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) =>
-    pill.addEventListener(ev, () => {
-      if (holding) cancel();
-    })
-  );
-
-  // Instant keyboard fallback: Enter / Space on the focused pill.
+  pill.addEventListener('pointerdown', onDown);
+  pill.addEventListener('pointerup', onUp);
+  pill.addEventListener('pointercancel', onUp);
+  pill.addEventListener('pointerleave', onUp);
+  // Keyboard: Enter / Space → instant copy (no hold needed).
   pill.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     if (e.repeat) return;
     e.preventDefault();
-    if (reduce) {
-      complete('instant');
-      return;
-    }
-    const start = performance.now();
-    const k = (now) => {
-      const f = Math.min(1, (now - start) / 320);
-      setRing(f);
-      if (f < 1) window.requestAnimationFrame(k);
-      else complete('key');
-    };
-    window.requestAnimationFrame(k);
+    complete();
   });
+
+  // Reduced motion: no scrub animation, a plain press copies immediately.
+  if (reduce) {
+    pill.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      complete();
+    });
+  }
+
+  return {
+    destroy() {
+      stopHold();
+      if (resetTimer) window.clearTimeout(resetTimer);
+    },
+  };
 }
 
-/** Cursor-reactive refraction on the MENT slab — sets --sx/--sy (CSS clamps luminance). */
-function initSlabRefraction(root) {
-  const slab = root.querySelector('.signal-exit__slab');
-  if (!slab) return;
-  if (reducedMotion()) return; // frozen static slab
-  let raf = 0;
-  root.addEventListener('pointermove', (e) => {
-    const r = root.getBoundingClientRect();
-    const sx = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
-    const sy = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
-    if (raf) return;
-    raf = window.requestAnimationFrame(() => {
-      raf = 0;
-      slab.style.setProperty('--sx', `${sx.toFixed(1)}%`);
-      slab.style.setProperty('--sy', `${sy.toFixed(1)}%`);
-    });
-  }, { passive: true });
+/** ↑ TOP — scrolls back to 0, honoring prefers-reduced-motion. */
+function initTopButton(root) {
+  const btn = root.querySelector('#signalExitTop') || root.querySelector('.signal-exit__top');
+  if (!btn) return { destroy() { } };
+  const onClick = () => {
+    window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  };
+  btn.addEventListener('click', onClick);
+  return {
+    destroy() {
+      btn.removeEventListener('click', onClick);
+    },
+  };
 }
 
 /**
  * @param {HTMLElement} root the .signal-exit footer
  * @param {{ showToast?: (msg: string) => void }} deps
  */
-export function initSignalExit(root = document.querySelector('.signal-exit'), { showToast = () => {} } = {}) {
-  if (!root) return;
+export function initSignalExit(root = document.querySelector('.signal-exit'), { showToast = () => { } } = {}) {
+  if (!root) return { destroy() { } };
+
+  // Year stamps + email label come from PROFILE (single source of truth).
+  root.querySelectorAll('[data-year]').forEach((el) => {
+    el.textContent = String(new Date().getFullYear());
+  });
 
   const telemetryCtl = makeTelemetry(root.querySelector('.signal-exit__telemetry-line'));
   initCommandStrip(root, telemetryCtl);
-  initExitPill(root, showToast);
-  initSlabRefraction(root);
+  const scrubber = initScrubber(root, telemetryCtl, showToast);
+  const topBtn = initTopButton(root);
+
+  return {
+    destroy() {
+      telemetryCtl.destroy();
+      scrubber.destroy();
+      topBtn.destroy();
+    },
+  };
 }

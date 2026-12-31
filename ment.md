@@ -5,6 +5,65 @@
 
 ---
 
+## V1.1.12 — Shutter Telemetry Scrubber footer + full mobile hero identity
+
+### Footer (`.signal-exit`)
+
+- **Removed** the scanline `MENT` slab (`.signal-exit__slab-word`, display:none)
+  and the `.signal-exit__slab::after` rail echo gradient — footer is now a flat
+  pure `#000000` fill (`background-image: none`), no glow/gradient behind it.
+- **Rail clearance**: `.signal-exit__inner { padding-right: var(--footer-rail-clear) }`
+  (= `--rail-x-desktop + 12px`); `≤430px` → `calc(var(--rail-x-mobile, 8px) + 12px)`.
+  Footer rows stop before `#heroRail` so it never slices `04 X` / telemetry.
+- **Scroll-snap strip (≤560px)**: `.signal-exit__strip` is a single
+  horizontally-scrollable track (`scroll-snap-type: x mandatory`, hidden
+  scrollbar) with `44px+` items, `scroll-snap-align: start`. `01 PROJECTS`,
+  `02 GITHUB`, `03 INSTAGRAM`, `04 X`, `05 @monumeeent` in one row.
+- **Distinct hairline rows**: new `.signal-exit__scrub` row (email pill +
+  scrubber hairline) and `.signal-exit__base` row (copyright + `↑ TOP`), each
+  with its own `border-top` hairline. Copyright and the copy control no longer
+  share a row on mobile.
+- **Light theme parity**: `html[data-theme="light"] .signal-exit` re-scopes
+  `--bg:#000000`, `--line*` to the dark values — the footer stays OLED black
+  with light ink in both themes.
+
+### Hold-to-transmit scrubber (`js/ui/signal-exit.js`)
+
+- `initSignalExit(root, { showToast })` still the single export; now returns
+  `{ destroy() }`.
+- `#signalExitPill` — `pointerdown` starts a 650ms hold
+  (`--footer-hold-ms`), rAF writes only `fill.style.transform = scaleX(f)` on
+  `#signalExitScrubFill`; `pointerup`/`pointercancel`/`pointerleave` before
+  650ms cancels and springs back.
+- On complete: copies email via `navigator.clipboard.writeText` with a textarea
+  `execCommand('copy')` fallback, sets `#signalExitStatus` (`role=status`,
+  `aria-live=polite`) text, label → `COPIED ✓`, auto-resets after 1.5s.
+- Keyboard: `Enter` / `Space` on the pill copies instantly.
+- `#signalExitTop` — `↑ TOP` button scrolls to 0 (`behavior: auto` under
+  `prefers-reduced-motion: reduce`, `smooth` otherwise).
+- Destinations/copy/handles still come from `PROFILE`/`PROJECTS`
+  (`buildDestinations()`); no duplicated strings in HTML beyond the no-JS fallback.
+- No `getBoundingClientRect` / `offsetHeight` / `scrollHeight` in pointermove,
+  scroll, or requestAnimationFrame; timers + rAF cancelled in `destroy()`.
+
+### Hero identity on mobile
+
+- `css/responsive.css`: `.hero__corner--tl .hero__corner-sub { display: block }`
+  (was `none`) at `≤768px` — mobile now shows the full
+  `Montasir Karim` / `@monumeeent · Indie App Maker` stacked corner.
+  `≤420px` sub wraps inside the 58vw cap.
+
+### Verified (headless Edge, 430×932 and 1600×900)
+
+- `overflow = 0` at both widths; footer inner right edge 416 @430 (14px before
+  the rail) and 1420 @1600.
+- Strip @430: `scrollWidth 502 / clientWidth 382`, `scroll-snap-type: x mandatory`, 5 items.
+- Scrubber hold: `scaleX(0.502)` at ~320ms → `scaleX(1)` + `COPIED ✓` + status
+  `Contact copied: hello@monumeeent.dev`; short press cancels to `scaleX(0)`.
+- `node --check` passed on `js/ui/signal-exit.js` and `js/main.js`.
+
+---
+
 ## V1.1.9 — Mobile regressions: footer, header, hero, horizontal overflow
 
 **Reported at 360–414px:** clipped footer labels ("EXIT", "Montasir Karim"),

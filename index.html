@@ -416,17 +416,25 @@
             </div>
           </div>
 
+          <!-- Row A — hold-to-transmit scrubber (email, 650ms hold → copy) -->
+          <div class="signal-exit__scrub" id="signalExitScrub">
+            <button type="button" id="signalExitPill" class="signal-exit__pill"
+              data-hold-ms="650" aria-label="Copy contact email — hold, or press Enter">
+              <span class="signal-exit__pill-label">hello@monumeeent.dev</span>
+              <span class="signal-exit__pill-hint" aria-hidden="true">HOLD</span>
+            </button>
+            <span class="signal-exit__scrub-track" aria-hidden="true">
+              <span class="signal-exit__scrub-fill" id="signalExitScrubFill"></span>
+            </span>
+            <span class="signal-exit__sr" id="signalExitStatus" role="status" aria-live="polite"></span>
+          </div>
+
+          <!-- Row B — copyright + return-to-top, distinct hairline rows -->
           <div class="signal-exit__base">
             <p class="signal-exit__copyright"><strong>MENT © <span data-year>2026</span></strong> Montasir Karim</p>
 
-            <button type="button" id="signalExitPill" class="signal-exit__pill"
-              aria-label="Copy contact email to clipboard — hold, drag up, or press Enter">
-              <svg class="signal-exit__ring" viewBox="0 0 34 34" aria-hidden="true">
-                <circle class="signal-exit__ring-bg" cx="17" cy="17" r="16" />
-                <circle class="signal-exit__ring-fg" cx="17" cy="17" r="16" data-r="16" />
-              </svg>
-              <span class="signal-exit__pill-label">hello@monumeeent.dev</span>
-              <span class="signal-exit__pill-hint" aria-hidden="true">HOLD / ↑</span>
+            <button type="button" id="signalExitTop" class="signal-exit__top" aria-label="Scroll back to top">
+              <span aria-hidden="true">↑</span> TOP
             </button>
           </div>
         </div>
