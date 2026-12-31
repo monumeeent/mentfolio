@@ -34,23 +34,23 @@ function buildDestinations() {
 
   const first = page === 'projects'
     ? {
-        id: 'home',
-        label: 'Home',
-        type: 'link',
-        href: 'index.html',
-        cue: '↗',
-        read: 'ROUTE → /index.html',
-        tag: `BACK TO THE ${n}-BUILD INDEX`,
-      }
+      id: 'home',
+      label: 'Home',
+      type: 'link',
+      href: 'index.html',
+      cue: '↗',
+      read: 'ROUTE → /index.html',
+      tag: `BACK TO THE ${n}-BUILD INDEX`,
+    }
     : {
-        id: 'projects',
-        label: 'Projects',
-        type: 'link',
-        href: 'projects.html',
-        cue: '↗',
-        read: `ROUTE → /projects.html · ${n} builds`,
-        tag: `LAST SHIPPED ${newest?.year ?? '—'} · ${newest?.title ?? ''} (${newest?.status ?? 'Live'})`,
-      };
+      id: 'projects',
+      label: 'Projects',
+      type: 'link',
+      href: 'projects.html',
+      cue: '↗',
+      read: `ROUTE → /projects.html · ${n} builds`,
+      tag: `LAST SHIPPED ${newest?.year ?? '—'} · ${newest?.title ?? ''} (${newest?.status ?? 'Live'})`,
+    };
 
   return [
     first,
