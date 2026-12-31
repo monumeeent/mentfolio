@@ -224,8 +224,18 @@
 
   .hero__stage {
     height: var(--hero-h-mobile);
-    min-height: 460px;
-    max-height: 580px;
+    min-height: 400px;
+    max-height: 500px;
+  }
+
+  /* Bottom dock stops clear of the rail (rail sits --rail-x-mobile from the
+     right edge) — keeps 00 / 04 + progress track fully visible. */
+  .hero__dock {
+    padding-right: calc(var(--gutter) + var(--rail-x-mobile) + 4px);
+  }
+
+  .hero__progress-track {
+    width: 64px;
   }
 
   .hero__rail {
@@ -379,7 +389,7 @@
   }
 
   .hero__progress-track {
-    width: 84px;
+    width: 56px;
   }
 
   .section-head {
