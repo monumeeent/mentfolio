@@ -20,16 +20,38 @@ clipping around "MENT / MONTASIR" and the action icons, and horizontal overflow.
 | 2 | `signal-exit__head` was a non-wrapping `space-between` flex → "EST. 2026 · @MONUMEEENT" clipped at the right edge. | `.signal-exit__head` |
 | 3 | `.signal-exit__strip` wrapped its 5 destinations onto two rows on phones. | `.signal-exit__strip` |
 | 4 | `.signal-exit__slab-word` at `44vw` (≈441px at 360px) clipped the monumental MENT laterally. | `.signal-exit__slab-word` |
-| 5 | Hero top bar markup was `.hero__bar.hero__corner--tl` — **missing the `.hero__corner` base class**, so it had no `position:absolute`, `z-index`, `pointer-events` → bar rendered static at x=0, y=72. | `index.html` `.hero__bar` |
+| 5 | Hero top-left identity was turned into a flex "micro-bar" (`hero__bar` + a `MENT` wordmark) — different from the original stacked corner (name over handle). | `index.html` `.hero__corner--tl` |
 | 6 | `.hero__signature` at `min(108vw, 640px)` = 389px at 360px → overflowed 14px per side. | `responsive.css` ≤560 rule |
-| 7 | `.hero__corner--tl { max-width: 58vw }` at ≤420 applied to the bar node and squeezed the identity row. | `responsive.css` ≤420 rule |
+| 7 | `.hero__corner--tl { max-width: 58vw }` at ≤420 squeezed the bar's identity row. | `responsive.css` ≤420 rule |
+
+### Revision — V1.1.10 (TL corner restored to the original)
+
+Per request, the hero top-left corner is back to the **original** look and the
+`hero__bar` micro-bar (flex row + `MENT` wordmark) was removed entirely:
+
+**`index.html`** — back to:
+```html
+<div class="hero__corner hero__corner--tl">
+  <span class="hero__corner-name">Montasir Karim</span>
+  <span class="hero__corner-sub kicker">@monumeeent · Indie App Maker</span>
+</div>
+```
+
+**`css/hero-stage.css`** — removed `.hero__bar` and `.hero__bar-meta` rules.
+
+**`css/responsive.css`** — removed the ≤768 `.hero__bar` rules and the ≤420
+`.hero__bar.hero__corner--tl { max-width: none }` override; TL corner back to
+the original mobile values (`top: 14px; left: var(--gutter)`, name `1.05rem`,
+sub hidden ≤768px). The `.hero__dock` mobile rules stay (CTA + scroll index).
+
+**Verified:** 1440 → name `Montasir Karim` stacked over `@monumeeent · Indie App
+Maker` at x 52, y 104, box 51px tall. 390/360 → `Montasir Karim` at x 16, y 86,
+handle hidden, `overflow: 0`.
 
 ### Fixes (exact files / selectors)
 
 **`index.html`**
-- `<!---->` Hero top micro-bar: `class="hero__bar hero__corner--tl"`
-  → `class="hero__corner hero__bar hero__corner--tl"`
-  (restores absolute positioning / z-index / pointer-events on the bar).
+- Hero top-left identity: `.hero__bar.hero__corner--tl` → plain `.hero__corner.hero__corner--tl` (name over handle, no `MENT` wordmark) — see the V1.1.10 revision above.
 
 **`css/components.css`**
 - `.signal-exit__inner` → `min-width: 0;`
@@ -52,23 +74,23 @@ clipping around "MENT / MONTASIR" and the action icons, and horizontal overflow.
   - `.signal-exit__slab-word { font-size: 29vw; }`
 
 **`css/hero-stage.css`**
-- `.hero__bar` → added `max-width: none;` (bar is full-width between gutters).
+- (V1.1.10) `.hero__bar`, `.hero__bar-meta` removed; `.hero__dock` stays.
 
 **`css/responsive.css`**
-- `@media (max-width: 768px)` `.hero__bar` → `width: auto; flex-wrap: nowrap; pointer-events: none;` + `.hero__bar .hero__corner-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }` + `.hero__bar-meta` → `.hero__bar .hero__bar-meta` with `flex-shrink: 0; margin-left: auto;`.
+- `@media (max-width: 768px)`: `.hero__corner--tl { top: 14px; left: var(--gutter) }`, `.hero__corner--tr { top: 14px; right: var(--gutter) }`, name `1.05rem`, sub hidden; `.hero__dock` mobile padding/CTA/BR rules kept.
 - `@media (max-width: 560px)` `.hero__signature` → `width: min(100%, 640px);` (was `min(108vw, 640px)`).
-- `@media (max-width: 420px)`: added `.hero__bar.hero__corner--tl { max-width: none; }` so the 58vw cap on `.hero__corner--tl` never squeezes the bar.
+- `@media (max-width: 420px)`: `.hero__corner--tl { max-width: 58vw }` (original cap, now only on the corner).
 
 ### Verified
 
 Headless Edge at **360×780 / 390×844 / 414×896 / 1440×900**:
 
-| Width | `documentElement.scrollWidth - innerWidth` | Hero bar | Footer container / strip |
-|-------|-------------------------------------------|----------|--------------------------|
-| 360 | 0 | x 16 → 344 (full bar), MENT right-aligned | 332 / 332; strip `sw 482, cw 332` scroll row |
-| 390 | 0 | full bar, MENT right-aligned | 332 / 332 |
-| 414 | 0 | full bar, MENT right-aligned | 362 / 362 |
-| 1440 | 0 | x 52 → desktop layout intact, meta hidden | desktop intact |
+| Width | `documentElement.scrollWidth - innerWidth` | Hero TL corner | Footer container / strip |
+|-------|-------------------------------------------|----------------|--------------------------|
+| 360 | 0 | `Montasir Karim` at x 16, y 86 (handle hidden) | 332 / 332; strip `sw 482, cw 332` scroll row |
+| 390 | 0 | x 16, y 86 (handle hidden) | 332 / 332 |
+| 414 | 0 | x 16, y 86 (handle hidden) | 362 / 362 |
+| 1440 | 0 | x 52, y 104; name + handle stacked, 51px tall | desktop intact |
 
 - Signature: 360px at 360px viewport (fits, no edge clip).
 - Footer: head stacked (`05 / SIGNAL EXIT` + `EST. 2026 · @MONUMEEENT`), exit strip one swipeable 44px row, telemetry ellipsis, slab fits, pill (269px) below copyright — no collision.
@@ -78,7 +100,7 @@ Headless Edge at **360×780 / 390×844 / 414×896 / 1440×900**:
 
 - `html`/`body` keep `overflow-x: clip` (not `hidden`) so the rail stays unclipped.
 - Do not give footer grid children a fixed min width without `min-width: 0`.
-- `hero__bar` must always carry `hero__corner` alongside `hero__corner--tl`.
+- Hero TL corner is a plain stacked `.hero__corner.hero__corner--tl` — do not re-add a flex bar/wordmark.
 
 ---
 

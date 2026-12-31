@@ -339,20 +339,6 @@ html[data-theme="light"] .hero__stage::after {
   justify-items: end;
 }
 
-/* Top micro-bar: identity + compact wordmark, hairline under it. Sits on the
-   same node as .hero__corner--tl (absolute, z 20, pointer-events none). */
-.hero__bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  max-width: none;
-}
-
-.hero__bar-meta {
-  display: none;
-}
-
 /* Bottom utility dock: CTA left + scroll index/progress right, aligned to the
    same baseline so the dock reads as one strip on mobile. */
 .hero__dock {

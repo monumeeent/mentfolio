@@ -156,37 +156,18 @@
     height: min(54%, 480px);
   }
 
-  /* Zone 1 — top micro-bar: identity stacked, MENT wordmark on the right */
-  .hero__bar {
-    top: 12px;
+  /* Top-left identity: stacked name over handle (original corner) */
+  .hero__corner--tl {
+    top: 14px;
     left: var(--gutter);
+  }
+
+  .hero__corner--tr {
+    top: 14px;
     right: var(--gutter);
-    max-width: none;
-    width: auto;
-    justify-content: space-between;
-    align-items: flex-start;
-    flex-wrap: nowrap;
-    pointer-events: none;
   }
 
-  .hero__bar .hero__corner-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .hero__bar .hero__bar-meta {
-    display: block;
-    margin-left: auto;
-    flex-shrink: 0;
-    font-size: 0.62rem;
-    letter-spacing: 0.22em;
-    color: var(--text);
-    line-height: 1.3;
-  }
-
-  /* Zone 3 — bottom utility dock: CTA left, index + progress right */
+  /* Bottom utility dock: CTA left, index + progress right */
   .hero__dock {
     padding: 0 var(--gutter) 14px;
   }
@@ -197,16 +178,6 @@
 
   .hero__dock .hero__corner--br {
     padding-bottom: 0;
-  }
-
-  .hero__corner--tl {
-    top: 12px;
-    left: var(--gutter);
-  }
-
-  .hero__corner--tr {
-    top: 12px;
-    right: var(--gutter);
   }
 
   .hero__corner--br {
@@ -399,13 +370,8 @@
    ========================================================================== */
 @media (max-width: 420px) {
   .hero__corner--tl {
-    /* The bar owns its own width (left/right gutter); the 58vw cap only
-       applies to the standalone corner, never to the full-width bar. */
+    /* 58vw cap keeps the two-line identity inside the stage at 390px */
     max-width: 58vw;
-  }
-
-  .hero__bar.hero__corner--tl {
-    max-width: none;
   }
 
   .hero__corner-sub {
